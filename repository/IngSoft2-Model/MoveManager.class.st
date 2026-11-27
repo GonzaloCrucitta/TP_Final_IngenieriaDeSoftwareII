@@ -5,7 +5,6 @@ Class {
 	#name : 'MoveManager',
 	#superclass : 'Object',
 	#instVars : [
-		'lapManager',
 		'cardManager',
 		'boardSize'
 	],
@@ -42,13 +41,23 @@ MoveManager >> handleBlockOf: aShip with: steps [
 ]
 
 { #category : 'accessing' }
-MoveManager >> handleLaps: aship [
+MoveManager >> handleLaps: aShip [
 
 	| lapsDoneByTheShip |
-	lapsDoneByTheShip := aship lapsToApplyWith: boardSize.
+	aShip position < 1 ifTrue: [ ^ self handleRetreatBelowTheStartOf: aShip ].
+	lapsDoneByTheShip := aShip lapsToApplyWith: boardSize.
 	lapsDoneByTheShip = 0 ifTrue: [ ^ self ].
-	aship changeLapsBy: lapsDoneByTheShip.
-	aship moveBy: boardSize * lapsDoneByTheShip negated + 1
+	aShip changeLapsBy: lapsDoneByTheShip.
+	aShip moveBy: boardSize * lapsDoneByTheShip negated + 1
+]
+
+{ #category : 'accessing' }
+MoveManager >> handleRetreatBelowTheStartOf: aShip [
+
+	[ aShip position < 1 and: [ (aShip isAtLap: 0) not ] ] whileTrue: [
+		aShip changeLapsBy: -1.
+		aShip moveBy: boardSize - 1 ].
+	aShip position < 1 ifTrue: [ aShip moveToFirstPosition ]
 ]
 
 { #category : 'initialize' }
@@ -60,12 +69,15 @@ MoveManager >> intializeWith: aBoardSize and: aCardManager [
 { #category : 'method' }
 MoveManager >> move: aShip by: steps [
 
-	| newSteps |
-	newSteps := steps + (cardManager throwEffectsFor: aShip).
-	self askforally:aShip  step:steps.
-	self handleBlockOf: aShip with: newSteps.
-	aShip attemptToMoveBy: newSteps. 
-	self handleLaps: aShip 
+	self askforally: aShip step: steps.
+	self handleBlockOf: aShip with: steps.
+	aShip attemptToMoveBy: steps.
+	self handleLaps: aShip
+]
+
+{ #category : 'as yet unclassified' }
+MoveManager >> move: aShip byThrow: aThrow [ 
+	self move: aShip by: aThrow + (cardManager throwEffectsFor: aShip)
 ]
 
 { #category : 'method' }
