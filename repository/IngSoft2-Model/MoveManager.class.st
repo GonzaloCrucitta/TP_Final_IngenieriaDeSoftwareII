@@ -6,7 +6,8 @@ Class {
 	#superclass : 'Object',
 	#instVars : [
 		'cardManager',
-		'boardSize'
+		'boardSize',
+		'squareLength'
 	],
 	#category : 'IngSoft2-Model',
 	#package : 'IngSoft2-Model'
@@ -14,9 +15,29 @@ Class {
 
 { #category : 'creation' }
 MoveManager class >> createWith: aBoardSize and: aCardManager [
+
+	self validateBoardSize: aBoardSize.
+	^ self
+		  createWith: aBoardSize
+		  and: aCardManager
+		  andLength: (Parsecs of: aBoardSize)
+]
+
+{ #category : 'creation' }
+MoveManager class >> createWith: aBoardSize and: aCardManager andLength: aBoardLength [
+
 	aCardManager ifNil: [ self error: 'The MoveManager must have a CardManager.' ].
-	aBoardSize  <4 ifTrue: [ self error: 'The BoardSize must be equal or greater than 4 squares.' ]. 
-	^ self new intializeWith: aBoardSize and: aCardManager
+	self validateBoardSize: aBoardSize.
+	^ self new
+		  initializeWith: aBoardSize
+		  and: aCardManager
+		  andLength: aBoardLength
+]
+
+{ #category : 'creation' }
+MoveManager class >> validateBoardSize: aBoardSize [
+
+	aBoardSize < 4 ifTrue: [ self error: 'The BoardSize must be equal or greater than 4 squares.' ]
 ]
 
 { #category : 'method' }
@@ -61,9 +82,11 @@ MoveManager >> handleRetreatBelowTheStartOf: aShip [
 ]
 
 { #category : 'initialize' }
-MoveManager >> intializeWith: aBoardSize and: aCardManager [
+MoveManager >> initializeWith: aBoardSize and: aCardManager andLength: aBoardLength [
+
 	cardManager := aCardManager.
-	boardSize:= aBoardSize.
+	boardSize := aBoardSize.
+	squareLength := aBoardLength splitIn: aBoardSize
 ]
 
 { #category : 'method' }
@@ -73,6 +96,12 @@ MoveManager >> move: aShip by: steps [
 	self handleBlockOf: aShip with: steps.
 	aShip attemptToMoveBy: steps.
 	self handleLaps: aShip
+]
+
+{ #category : 'method' }
+MoveManager >> move: aShip byDistance: aDistance [
+
+	self move: aShip by: (aDistance dividedBy: squareLength)
 ]
 
 { #category : 'as yet unclassified' }
