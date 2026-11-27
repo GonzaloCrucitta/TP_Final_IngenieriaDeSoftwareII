@@ -20,14 +20,36 @@ Class {
 }
 
 { #category : 'creation' }
+Game class >> createOn: aCollectionOfTilesWithEffects ofLength: aBoardLength toPlayWith: dices withARequired: numberOfLapsToWin andWithThePlayers: numberOfPlayers [
+
+	self validateTiles: aCollectionOfTilesWithEffects dices: dices laps: numberOfLapsToWin players: numberOfPlayers.
+	^ self new
+		  initializeOn: aCollectionOfTilesWithEffects
+		  ofLength: aBoardLength
+		  toPlayWith: dices
+		  withARequired: numberOfLapsToWin
+		  andWithThePlayers: numberOfPlayers
+]
+
+{ #category : 'creation' }
 Game class >> createOn: aCollectionOfTilesWithEffects toPlayWith: dices withARequired: numberOfLapsToWin andWithThePlayers: numberOfPlayers [
 
-(numberOfLapsToWin <1) ifTrue: [ self error:'The number of laps must be equal or greater than 1'].
-aCollectionOfTilesWithEffects isEmpty ifTrue: [ self error: 'you cant play without tiles' ].
-numberOfPlayers <=0 ifTrue: [self error: 'The Game must be created with at least 1 player.' ].
-dices isEmpty ifTrue: [ Error signal: 'The game cannot be played without dices.' ].
+	self validateTiles: aCollectionOfTilesWithEffects dices: dices laps: numberOfLapsToWin players: numberOfPlayers.
+	^ self
+		  createOn: aCollectionOfTilesWithEffects
+		  ofLength: (Parsecs of: aCollectionOfTilesWithEffects size)
+		  toPlayWith: dices
+		  withARequired: numberOfLapsToWin
+		  andWithThePlayers: numberOfPlayers
+]
 
-	^ self new initializeOn: aCollectionOfTilesWithEffects toPlayWith: dices withARequired: numberOfLapsToWin andWithThePlayers: numberOfPlayers
+{ #category : 'creation' }
+Game class >> validateTiles: aCollectionOfTilesWithEffects dices: dices laps: numberOfLapsToWin players: numberOfPlayers [
+
+	numberOfLapsToWin < 1 ifTrue: [ self error: 'The number of laps must be equal or greater than 1' ].
+	aCollectionOfTilesWithEffects isEmpty ifTrue: [ self error: 'you cant play without tiles' ].
+	numberOfPlayers <= 0 ifTrue: [ self error: 'The Game must be created with at least 1 player.' ].
+	dices isEmpty ifTrue: [ Error signal: 'The game cannot be played without dices.' ]
 ]
 
 { #category : 'playing' }
@@ -45,13 +67,13 @@ Game >> handleRewardsWith: playerthrow and: player [
 ]
 
 { #category : 'initialize' }
-Game >> initializeOn: aCollectionOfTilesWithEffects toPlayWith: dices withARequired: numberOfLapsToWin andWithThePlayers: numberOfPlayers [
+Game >> initializeOn: aCollectionOfTilesWithEffects ofLength: aBoardLength toPlayWith: dices withARequired: numberOfLapsToWin andWithThePlayers: numberOfPlayers [
 	boardlength := aCollectionOfTilesWithEffects size.
 	setofdices := dices.
 	lapsToWin := numberOfLapsToWin.
 	currentPlayer := 0.
 	cardManager := CardManager create.
-	movemanager := MoveManager createWith: boardlength and: cardManager .
+	movemanager := MoveManager createWith: boardlength and: cardManager andLength: aBoardLength.
 		
 	effectsManager := EffectsManager
 		                 createWith: aCollectionOfTilesWithEffects

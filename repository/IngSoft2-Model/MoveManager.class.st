@@ -104,7 +104,7 @@ MoveManager >> move: aShip byDistance: aDistance [
 	self move: aShip by: (aDistance dividedBy: squareLength)
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'method' }
 MoveManager >> move: aShip byThrow: aThrow [ 
 	self move: aShip by: aThrow + (cardManager throwEffectsFor: aShip)
 ]

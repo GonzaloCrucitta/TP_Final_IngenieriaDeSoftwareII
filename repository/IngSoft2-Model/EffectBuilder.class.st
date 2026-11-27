@@ -93,9 +93,9 @@ EffectBuilder >> buildHyperJumpwith: prob [
 
 	| listOfJumps |
 	listOfJumps := OrderedCollection new.
-	listOfJumps add: self throwRealDices.
-	listOfJumps add: self throwRealDices.
-	listOfJumps add: self throwRealDices.
+	listOfJumps add: (Parsecs of: self throwRealDices).
+	listOfJumps add: (Parsecs of: self throwRealDices).
+	listOfJumps add: (Parsecs of: self throwRealDices).
 	prob > 90 ifTrue: [ ^ HyperJump createWith: listOfJumps ].
 	^ nil
 ]

@@ -66,6 +66,12 @@ EffectsManager >> move: aShip by: jumpSquares [
 ]
 
 { #category : 'method effects' }
+EffectsManager >> move: aShip byDistance: aDistance [
+
+	moveManager move: aShip byDistance: aDistance
+]
+
+{ #category : 'method effects' }
 EffectsManager >> moveAllShipsExcept: ship by: walk [
 
 	game moveAllShipsExcept: ship by: walk

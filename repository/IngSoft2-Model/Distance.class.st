@@ -1,3 +1,6 @@
+"
+Clase Distance: Representa una abstraccion para medir el tablero en diferentes unidades
+"
 Class {
 	#name : 'Distance',
 	#superclass : 'Object',
