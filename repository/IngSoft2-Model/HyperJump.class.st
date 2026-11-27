@@ -29,12 +29,6 @@ HyperJump >> applyEffectTo: aShip with: anEffectManager [
 ]
 
 { #category : 'initialize' }
-HyperJump >> convertToParsec: aList [
-
-	^ aList * 0.5
-]
-
-{ #category : 'initialize' }
 HyperJump >> initializeWith: aListOfJumps [
 	
 	jumpList := aListOfJumps asSortedCollection: [ :jumpA :jumpB |

@@ -119,7 +119,7 @@ Game >> play [
 	playerthrow := self throwdice.
 	self handleRewardsWith: playerthrow and: player.
 
-	movemanager move: player by: playerthrow.
+	movemanager move: player byThrow: playerthrow.
 	effectsManager applyAnEffectTo: player in: self with: playerthrow
 ]
 

@@ -19,6 +19,40 @@ ShipGameTest >> should: anErrorBlock raise: anErrorClass withMessageText: errorM
 ]
 
 { #category : 'tests' }
+ShipGameTest >> testAnAccelerationCardIncreasesTheThrowOfAShipPlayingTheGame [
+
+	| dices tiles ship acceleration |
+	tiles := OrderedCollection new.
+	20 timesRepeat: [ tiles add: NoEffect create ].
+	dices := OrderedCollection new.
+	dices add: (ChargeDice createWith: #( 3 )).
+	game := Game createOn: tiles toPlayWith: dices withARequired: 3 andWithThePlayers: 1.
+	ship := game ship: 1.
+	acceleration := Acceleration create.
+	ship addCard: acceleration.
+	game playAPermanent: acceleration from: ship to: ship.
+	game play.
+	self assert: (ship isAt: 5)
+]
+
+{ #category : 'tests' }
+ShipGameTest >> testAnOverloadCardDecreasesTheThrowOfTheTargetShipWhenPlayingTheGame [
+
+	| dices tiles ship overload |
+	tiles := OrderedCollection new.
+	20 timesRepeat: [ tiles add: NoEffect create ].
+	dices := OrderedCollection new.
+	dices add: (ChargeDice createWith: #( 5 )).
+	game := Game createOn: tiles toPlayWith: dices withARequired: 3 andWithThePlayers: 1.
+	ship := game ship: 1.
+	overload := OverLoad create.
+	ship addCard: overload.
+	game playAPermanent: overload from: ship to: ship.
+	game play.
+	self assert: (ship isAt: 4)
+]
+
+{ #category : 'tests' }
 ShipGameTest >> testCannotCreateGameWithoutDices [
 
 	| dices tiles |
