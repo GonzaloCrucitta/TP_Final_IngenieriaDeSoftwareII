@@ -3,7 +3,7 @@ clase ally: Permite elegir una nave aliada a la nave que juega la carta. Ambas n
 "
 Class {
 	#name : 'Ally',
-	#superclass : 'Cards',
+	#superclass : 'PermanentCard',
 	#instVars : [
 		'linkship'
 	],

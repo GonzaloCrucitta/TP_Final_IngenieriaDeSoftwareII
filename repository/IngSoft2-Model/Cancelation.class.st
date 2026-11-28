@@ -3,7 +3,7 @@ clase cancelacion: Cancela el efecto de una carta permanente a eleccion
 "
 Class {
 	#name : 'Cancelation',
-	#superclass : 'Cards',
+	#superclass : 'InstantCard',
 	#category : 'IngSoft2-Model',
 	#package : 'IngSoft2-Model'
 }

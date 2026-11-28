@@ -19,6 +19,28 @@ ShipGameTest >> should: anErrorBlock raise: anErrorClass withMessageText: errorM
 ]
 
 { #category : 'tests' }
+ShipGameTest >> testARedoTakesTheNatureOfTheLastCardPlayed [
+
+	| dices tiles ship1 ship2 acceleration redo |
+	tiles := OrderedCollection new.
+	20 timesRepeat: [ tiles add: NoEffect create ].
+	dices := OrderedCollection new.
+	dices add: (ChargeDice createWith: #( 5 )).
+	game := Game createOn: tiles toPlayWith: dices withARequired: 3 andWithThePlayers: 2.
+	ship1 := game ship: 1.
+	ship2 := game ship: 2.
+	acceleration := Acceleration create.
+	redo := Redo create.
+	ship1 addCard: acceleration.
+	ship2 addCard: redo.
+	game play: acceleration from: ship1 to: ship1.
+	self
+		should: [ game play: redo from: ship2 to: ship2 ]
+		raise: Error
+		withMessageText: 'Permanent cards can only be played in your turn '
+]
+
+{ #category : 'tests' }
 ShipGameTest >> testAnAccelerationCardIncreasesTheThrowOfAShipPlayingTheGame [
 
 	| dices tiles ship acceleration |
@@ -30,9 +52,48 @@ ShipGameTest >> testAnAccelerationCardIncreasesTheThrowOfAShipPlayingTheGame [
 	ship := game ship: 1.
 	acceleration := Acceleration create.
 	ship addCard: acceleration.
-	game playAPermanent: acceleration from: ship to: ship.
+	game play: acceleration from: ship to: ship.
 	game play.
 	self assert: (ship isAt: 5)
+]
+
+{ #category : 'tests' }
+ShipGameTest >> testAnInstantCardCanBePlayedOutOfTurn [
+
+	| dices tiles ship1 ship2 acceleration cancel |
+	tiles := OrderedCollection new.
+	20 timesRepeat: [ tiles add: NoEffect create ].
+	dices := OrderedCollection new.
+	dices add: (ChargeDice createWith: #( 5 )).
+	game := Game createOn: tiles toPlayWith: dices withARequired: 3 andWithThePlayers: 2.
+	ship1 := game ship: 1.
+	ship2 := game ship: 2.
+	acceleration := Acceleration create.
+	cancel := Cancelation create.
+	ship1 addCard: acceleration.
+	ship2 addCard: cancel.
+	game play: acceleration from: ship1 to: ship1.
+	game play: cancel from: ship2 to: acceleration.
+	game play.
+	self assert: (ship1 isAt: 6)
+]
+
+{ #category : 'tests' }
+ShipGameTest >> testAnInstantCardCannotBePlayedOnceTheGameEnded [
+
+	| dices tiles cancel |
+	tiles := OrderedCollection new.
+	10 timesRepeat: [ tiles add: NoEffect create ].
+	dices := OrderedCollection new.
+	dices add: (ChargeDice createWith: #( 30 )).
+	game := Game createOn: tiles toPlayWith: dices withARequired: 3 andWithThePlayers: 2.
+	game play.
+	cancel := Cancelation create.
+	(game ship: 2) addCard: cancel.
+	self
+		should: [ game play: cancel from: (game ship: 2) to: Acceleration create ]
+		raise: Error
+		withMessageText: 'the game ended'
 ]
 
 { #category : 'tests' }
@@ -47,7 +108,7 @@ ShipGameTest >> testAnOverloadCardDecreasesTheThrowOfTheTargetShipWhenPlayingThe
 	ship := game ship: 1.
 	overload := OverLoad create.
 	ship addCard: overload.
-	game playAPermanent: overload from: ship to: ship.
+	game play: overload from: ship to: ship.
 	game play.
 	self assert: (ship isAt: 4)
 ]
@@ -201,7 +262,7 @@ ShipGameTest >> testShipsCantPlayPermanentCardsOutOfTheirTurn [
 	game := Game createOn: tiles toPlayWith: dices withARequired: 3 andWithThePlayers: 2.
 
 	game play.
-	self should: [game playAPermanent: (Acceleration create) from: (game ship: 1) to: (game ship: 2)]
+	self should: [game play: (Acceleration create) from: (game ship: 1) to: (game ship: 2)]
 		raise: Error
 		withMessageText:'Permanent cards can only be played in your turn ' .
 ]
@@ -324,7 +385,7 @@ ShipGameTest >> testYouCantPlayCardsIfThereIsAWinner [
 	game play.
 	self assert: game winner equals: (game ship: 1).
 
-	self should: [game playAPermanent: (Acceleration create) from: (game ship: 1) to: (game ship: 2)]
+	self should: [game play: (Acceleration create) from: (game ship: 1) to: (game ship: 2)]
 		raise: Error
 		withMessageText:'the game ended' .
 ]

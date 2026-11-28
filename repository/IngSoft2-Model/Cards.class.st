@@ -20,6 +20,12 @@ Cards >> assertCanBePlayedOn: aTarget in: aCardManager [
 	^ self
 ]
 
+{ #category : 'method' }
+Cards >> assertPlayableBy: aShip in: aGame [
+
+	^ self subclassResponsibility
+]
+
 { #category : 'copying' }
 Cards >> copy [
 |acard|

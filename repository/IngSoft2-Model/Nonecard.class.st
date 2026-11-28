@@ -3,7 +3,7 @@ clase nonecard: No hace nada
 "
 Class {
 	#name : 'Nonecard',
-	#superclass : 'Cards',
+	#superclass : 'InstantCard',
 	#category : 'IngSoft2-Model',
 	#package : 'IngSoft2-Model'
 }

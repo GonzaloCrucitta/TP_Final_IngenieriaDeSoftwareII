@@ -55,6 +55,25 @@ Game class >> validateTiles: aCollectionOfTilesWithEffects dices: dices laps: nu
 ]
 
 { #category : 'playing' }
+Game >> assertItIsTheTurnOf: aShip [
+
+	(ships at: currentPlayer \\ ships size + 1) == aShip ifFalse: [
+		Error signal: 'Permanent cards can only be played in your turn ' ]
+]
+
+{ #category : 'playing' }
+Game >> assertTheGameIsNotOver [
+
+	self winner ifNotNil: [ Error signal: 'the game ended' ]
+]
+
+{ #category : 'playing' }
+Game >> assertTheLastCardCanBePlayedBy: aShip [
+
+	cardManager assertTheLastCardCanBePlayedBy: aShip in: self
+]
+
+{ #category : 'playing' }
 Game >> giveRewardTo: player [
 
 	rewardDealer giveRewardTo: player
@@ -113,7 +132,7 @@ Game >> moveAllShipsToTheInitialPosition [
 Game >> play [
 
 	| player playerthrow |
-	self winner ifNotNil: [ Error signal: 'the game ended' ].
+	self assertTheGameIsNotOver.
 	currentPlayer := currentPlayer \\ ships size + 1.
 	player := ships at: currentPlayer.
 
@@ -126,17 +145,10 @@ Game >> play [
 
 { #category : 'playing' }
 Game >> play: aCard from: aShip to: aTarget [
-	cardManager apply: aCard from: aShip to: aTarget.
-]
 
-{ #category : 'playing' }
-Game >> playAPermanent: card from: aShip to: aTarget [
-	| player |
-	self winner ifNotNil: [ Error signal: 'the game ended' ].
-	
-	player := ships at: ( currentPlayer \\ ships size + 1).
-	player = aShip ifFalse:[Error signal: 'Permanent cards can only be played in your turn ' ].
-	cardManager apply: card from: player to: aTarget.
+	self assertTheGameIsNotOver.
+	aCard assertPlayableBy: aShip in: self.
+	cardManager apply: aCard from: aShip to: aTarget
 ]
 
 { #category : 'playing' }
@@ -149,7 +161,7 @@ Game >> ranking [
 Game >> repostFuel [
 
 	| player |
-	self winner ifNotNil: [ Error signal: 'the game ended' ].
+	self assertTheGameIsNotOver .
 	currentPlayer := currentPlayer \\ ships size + 1.
 	player := ships at: currentPlayer.
 	player refillFuel

@@ -27,7 +27,7 @@ HyperGravityTest >> testAShipLeavingTheHyperGravityMovesWithTheCardsInPlay [
 	ship := game ship: 1.
 	acceleration := Acceleration create.
 	ship addCard: acceleration.
-	game playAPermanent: acceleration from: ship to: ship.
+	game play: acceleration from: ship to: ship.
 	game play.
 	self assert: (ship isAt: 5).
 	game repostFuel.

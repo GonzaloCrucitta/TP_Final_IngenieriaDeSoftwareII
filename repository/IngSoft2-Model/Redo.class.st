@@ -25,6 +25,12 @@ Redo >> assertCanBePlayedOn: aTarget in: aCardManager [
 ]
 
 { #category : 'method' }
+Redo >> assertPlayableBy: aShip in: aGame [
+
+	aGame assertTheLastCardCanBePlayedBy: aShip
+]
+
+{ #category : 'method' }
 Redo >> effectAppliedTo: aShip [
 	^0
 ]

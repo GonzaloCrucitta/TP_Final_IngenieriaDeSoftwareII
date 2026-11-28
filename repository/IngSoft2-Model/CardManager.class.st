@@ -42,6 +42,12 @@ CardManager >> assertLastCardCanBePlayedOn: aTarget [
 ]
 
 { #category : 'method' }
+CardManager >> assertTheLastCardCanBePlayedBy: aShip in: aGame [
+
+	lastPlayedCard assertPlayableBy: aShip in: aGame
+]
+
+{ #category : 'method' }
 CardManager >> cancel: aCard [
 
 	activeCards remove: aCard

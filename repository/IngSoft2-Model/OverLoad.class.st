@@ -3,7 +3,7 @@ clase Overload: Reduce el movimiento de una nave a eleccion.
 "
 Class {
 	#name : 'OverLoad',
-	#superclass : 'Cards',
+	#superclass : 'PermanentCard',
 	#instVars : [
 		'objetiveShip'
 	],
