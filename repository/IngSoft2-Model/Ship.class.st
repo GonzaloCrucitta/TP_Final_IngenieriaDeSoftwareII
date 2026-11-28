@@ -31,6 +31,14 @@ Ship >> addCard: aCard [
 ]
 
 { #category : 'methods' }
+Ship >> assertHasCard: aCard [
+
+	cards
+		detect: [ :card | card = aCard ]
+		ifNone: [ Error signal: 'The Ship Should have the card to play' ]
+]
+
+{ #category : 'methods' }
 Ship >> attemptToMoveBy: steps [
 	self isBlocked 
 		ifTrue: [ ^ self reduceTimeout ] 

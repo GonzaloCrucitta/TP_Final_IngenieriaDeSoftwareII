@@ -6,6 +6,34 @@ Class {
 }
 
 { #category : 'as yet unclassified' }
+RedoTest >> testARedoAfterACancellationCancelsAnotherCard [
+
+	| dices builder ship1 ship2 ship3 ship4 cardManager acceleration overload cancel redo |
+	dices := OrderedCollection new.
+	dices add: (ChargeDice createWith: #( 5 )).
+	builder := ShipBuilder buildWith: dices.
+	ship1 := builder build.
+	ship2 := builder build.
+	ship3 := builder build.
+	ship4 := builder build.
+	cardManager := CardManager create.
+	acceleration := Acceleration create.
+	overload := OverLoad create.
+	cancel := Cancelation create.
+	redo := Redo create.
+	ship1 addCard: acceleration.
+	ship1 addCard: overload.
+	ship2 addCard: cancel.
+	ship3 addCard: redo.
+	cardManager apply: acceleration from: ship1 to: ship1.
+	cardManager apply: overload from: ship1 to: ship4.
+	cardManager apply: cancel from: ship2 to: acceleration.
+	self assert: (cardManager throwEffectsFor: ship4) equals: -2.
+	cardManager apply: redo from: ship3 to: overload.
+	self assert: (cardManager throwEffectsFor: ship4) equals: 0
+]
+
+{ #category : 'as yet unclassified' }
 RedoTest >> testcandredoacard [
 	| dices builder ship1 ship2 ship3 ship4 cardManager moveManager aAlly aRedo|
 	dices:= OrderedCollection new.

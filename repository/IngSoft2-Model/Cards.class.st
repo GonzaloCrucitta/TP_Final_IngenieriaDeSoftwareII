@@ -14,6 +14,12 @@ Cards class >> create [
 ^self new intialize
 ]
 
+{ #category : 'method' }
+Cards >> assertCanBePlayedOn: aTarget in: aCardManager [
+
+	^ self
+]
+
 { #category : 'copying' }
 Cards >> copy [
 |acard|
@@ -29,4 +35,10 @@ Cards >> effectAppliedTo: aShip [
 
 { #category : 'method' }
 Cards >> ifAllyWith:aShip give: fuel [
+]
+
+{ #category : 'method' }
+Cards >> playedBy: aShip on: aTarget in: aCardManager [
+
+	^ self subclassResponsibility
 ]

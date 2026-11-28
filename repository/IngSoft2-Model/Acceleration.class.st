@@ -14,12 +14,12 @@ Acceleration class >> create [
 ]
 
 { #category : 'method' }
-Acceleration >> applyEffect: aShip with: cardManager [
-
-	cardManager applyAcceleration: self.
+Acceleration >> effectAppliedTo: aShip [
+	^1
 ]
 
 { #category : 'method' }
-Acceleration >> effectAppliedTo: aShip [
-	^1
+Acceleration >> playedBy: aShip on: aTarget in: aCardManager [
+
+	aCardManager putInPlay: self
 ]

@@ -18,24 +18,14 @@ OverLoad class >> create [
 ]
 
 { #category : 'method' }
-OverLoad >> applyEffect: aShip with: cardManager [
-	cardManager applyOverLoadWith: self.
-]
-
-{ #category : 'method' }
 OverLoad >> effectAppliedTo: aShip [
 
 	^ (objetiveShip = aShip) ifTrue: [ -2 ] ifFalse: [ 0 ].
 ]
 
-{ #category : 'initialize' }
-OverLoad >> intialize [
-
-	objetiveShip := nil.
-]
-
 { #category : 'method' }
-OverLoad >> newObjetiveShip: aShip [
+OverLoad >> playedBy: aShip on: aTarget in: aCardManager [
 
-	^ objetiveShip := aShip.
+	objetiveShip := aTarget.
+	aCardManager putInPlay: self
 ]

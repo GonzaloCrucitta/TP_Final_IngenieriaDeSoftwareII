@@ -19,11 +19,18 @@ Redo class >> create [
 ]
 
 { #category : 'method' }
-Redo >> applyEffect: aShip with: aCardManager [ 
-	aCardManager playlastcard:aShip .
+Redo >> assertCanBePlayedOn: aTarget in: aCardManager [
+
+	aCardManager assertLastCardCanBePlayedOn: aTarget
 ]
 
 { #category : 'method' }
 Redo >> effectAppliedTo: aShip [
 	^0
+]
+
+{ #category : 'method' }
+Redo >> playedBy: aShip on: aTarget in: aCardManager [
+
+	aCardManager replayLastCardBy: aShip on: aTarget
 ]

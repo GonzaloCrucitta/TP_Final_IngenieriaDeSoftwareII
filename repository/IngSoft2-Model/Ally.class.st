@@ -17,16 +17,6 @@ Ally class >> create [
 ]
 
 { #category : 'method' }
-Ally >> applyEffect: aShip with: cardManager [
-
-
-   self linkShip:aShip.
-	cardManager allymetotheothership:self.
-	
-
-]
-
-{ #category : 'method' }
 Ally >> effectAppliedTo: aShip [
 	^0
 ]
@@ -49,4 +39,13 @@ linkship:=OrderedCollection new.
 Ally >> linkShip: aShip [
 	(linkship size = 2) ifTrue: [Error signal: 'You can only link 2 ships'].
 	linkship add:aShip.
+]
+
+{ #category : 'method' }
+Ally >> playedBy: aShip on: aTarget in: aCardManager [
+
+	self linkShip: aShip.
+	self linkShip: aTarget.
+	aCardManager putInPlay: self
+
 ]

@@ -14,6 +14,14 @@ Cancelation class >> create [
 ]
 
 { #category : 'method' }
-Cancelation >> applyEffect: aShip with: aCardManager [ 
-	aCardManager removePermanentCard.
+Cancelation >> assertCanBePlayedOn: aTarget in: aCardManager [
+
+	aCardManager assertIsInPlay: aTarget
+]
+
+{ #category : 'method' }
+Cancelation >> playedBy: aShip on: aTarget in: aCardManager [
+
+	aCardManager cancel: aTarget.
+	aCardManager discard: self
 ]

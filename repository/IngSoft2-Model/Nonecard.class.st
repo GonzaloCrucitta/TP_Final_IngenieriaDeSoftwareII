@@ -14,5 +14,7 @@ Nonecard class >> create [
 ]
 
 { #category : 'method' }
-Nonecard >> applyEffect: aShip with: aCardManager [
+Nonecard >> playedBy: aShip on: aTarget in: aCardManager [
+
+	^ self
 ]

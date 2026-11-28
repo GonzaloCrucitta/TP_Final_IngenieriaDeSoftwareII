@@ -6,8 +6,7 @@ Class {
 	#superclass : 'Object',
 	#instVars : [
 		'activeCards',
-		'lastcard',
-		'target'
+		'lastPlayedCard'
 	],
 	#classInstVars : [
 		'lastcard'
@@ -22,46 +21,36 @@ CardManager class >> create [
 ]
 
 { #category : 'method' }
-CardManager >> addPermanentCard: card [
+CardManager >> apply: aCard from: aShip to: aTarget [
 
-	activeCards add: card.
-]
-
-{ #category : 'method ally' }
-CardManager >> allymetotheothership: aCard [ 
-	
-	aCard linkShip:target.
-	lastcard:=(aCard copy).
+	aShip assertHasCard: aCard.
+	aCard assertCanBePlayedOn: aTarget in: self.
+	aShip removeCard: aCard.
+	aCard playedBy: aShip on: aTarget in: self
 ]
 
 { #category : 'method' }
-CardManager >> apply: aCard from: aShip to: aTarget [
-	
-	aShip removeCard: aCard.
-	target := aTarget.
-	aCard applyEffect: aShip with: self.
-	self addPermanentCard:aCard.
+CardManager >> assertIsInPlay: aCard [
+
+	(activeCards includes: aCard) ifFalse: [ Error signal: 'no card found' ]
 ]
 
-{ #category : 'method Acceleration' }
-CardManager >> applyAcceleration: aAccelerationCard [
+{ #category : 'method' }
+CardManager >> assertLastCardCanBePlayedOn: aTarget [
 
-	lastcard:=aAccelerationCard copy.
+	lastPlayedCard assertCanBePlayedOn: aTarget in: self
 ]
 
-{ #category : 'method Redo' }
-CardManager >> applyFromRedo: aCard from: aShip to: aTarget [
-	
-	target := aTarget.
-	aCard applyEffect: aShip with: self.
-	self addPermanentCard:aCard.
+{ #category : 'method' }
+CardManager >> cancel: aCard [
+
+	activeCards remove: aCard
 ]
 
-{ #category : 'method Overload' }
-CardManager >> applyOverLoadWith: card [
+{ #category : 'method' }
+CardManager >> discard: anInstantCard [
 
-	card newObjetiveShip: target .
-	lastcard := card copy.
+	lastPlayedCard := anInstantCard copy
 ]
 
 { #category : 'method ally' }
@@ -73,18 +62,21 @@ CardManager >> handleally: aShip  fuel: fuel [
 { #category : 'initialization' }
 CardManager >> initialize [
 
-	activeCards := OrderedCollection new .
-	lastcard:=Nonecard create.
+	activeCards := OrderedCollection new.
+	lastPlayedCard := Nonecard create
 ]
 
-{ #category : 'method Redo' }
-CardManager >> playlastcard:aShip [
-	self applyFromRedo: lastcard from:aShip to:target .
+{ #category : 'method' }
+CardManager >> putInPlay: aPermanentCard [
+
+	activeCards add: aPermanentCard.
+	lastPlayedCard := aPermanentCard copy
 ]
 
-{ #category : 'method Cancelation' }
-CardManager >> removePermanentCard [
-	activeCards remove:target ifAbsent:[Error signal: 'no card found'].
+{ #category : 'method' }
+CardManager >> replayLastCardBy: aShip on: aTarget [
+
+	lastPlayedCard copy playedBy: aShip on: aTarget in: self
 ]
 
 { #category : 'method' }
