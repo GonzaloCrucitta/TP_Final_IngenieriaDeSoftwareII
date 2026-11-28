@@ -13,7 +13,8 @@ Class {
 		'shipbuilder',
 		'effectsManager',
 		'currentPlayer',
-		'cardManager'
+		'cardManager',
+		'rewardDealer'
 	],
 	#category : 'IngSoft2-Model',
 	#package : 'IngSoft2-Model'
@@ -22,6 +23,18 @@ Class {
 { #category : 'creation' }
 Game class >> createOn: aCollectionOfTilesWithEffects ofLength: aBoardLength toPlayWith: dices withARequired: numberOfLapsToWin andWithThePlayers: numberOfPlayers [
 
+	^ self
+		  createOn: aCollectionOfTilesWithEffects
+		  ofLength: aBoardLength
+		  toPlayWith: dices
+		  withARequired: numberOfLapsToWin
+		  andWithThePlayers: numberOfPlayers
+		  withRewardDealer: (RewardDealer with: (Dice with: 100))
+]
+
+{ #category : 'creation' }
+Game class >> createOn: aCollectionOfTilesWithEffects ofLength: aBoardLength toPlayWith: dices withARequired: numberOfLapsToWin andWithThePlayers: numberOfPlayers withRewardDealer: aRewardDealer [
+
 	self validateTiles: aCollectionOfTilesWithEffects dices: dices laps: numberOfLapsToWin players: numberOfPlayers.
 	^ self new
 		  initializeOn: aCollectionOfTilesWithEffects
@@ -29,18 +42,7 @@ Game class >> createOn: aCollectionOfTilesWithEffects ofLength: aBoardLength toP
 		  toPlayWith: dices
 		  withARequired: numberOfLapsToWin
 		  andWithThePlayers: numberOfPlayers
-]
-
-{ #category : 'creation' }
-Game class >> createOn: aCollectionOfTilesWithEffects toPlayWith: dices withARequired: numberOfLapsToWin andWithThePlayers: numberOfPlayers [
-
-	self validateTiles: aCollectionOfTilesWithEffects dices: dices laps: numberOfLapsToWin players: numberOfPlayers.
-	^ self
-		  createOn: aCollectionOfTilesWithEffects
-		  ofLength: (Parsecs of: aCollectionOfTilesWithEffects size)
-		  toPlayWith: dices
-		  withARequired: numberOfLapsToWin
-		  andWithThePlayers: numberOfPlayers
+		  withRewardDealer: aRewardDealer
 ]
 
 { #category : 'creation' }
@@ -55,9 +57,7 @@ Game class >> validateTiles: aCollectionOfTilesWithEffects dices: dices laps: nu
 { #category : 'playing' }
 Game >> giveRewardTo: player [
 
-	self throwdice / self maxThrow <= 0.8
-		ifTrue: [ player changeMaxFuelBy: 1 ]
-		ifFalse: [ player changeMaxFuelBy: -1 ]
+	rewardDealer giveRewardTo: player
 ]
 
 { #category : 'playing' }
@@ -67,14 +67,15 @@ Game >> handleRewardsWith: playerthrow and: player [
 ]
 
 { #category : 'initialize' }
-Game >> initializeOn: aCollectionOfTilesWithEffects ofLength: aBoardLength toPlayWith: dices withARequired: numberOfLapsToWin andWithThePlayers: numberOfPlayers [
+Game >> initializeOn: aCollectionOfTilesWithEffects ofLength: aBoardLength toPlayWith: dices withARequired: numberOfLapsToWin andWithThePlayers: numberOfPlayers withRewardDealer: aRewardDealer [
 	boardlength := aCollectionOfTilesWithEffects size.
 	setofdices := dices.
 	lapsToWin := numberOfLapsToWin.
 	currentPlayer := 0.
 	cardManager := CardManager create.
 	movemanager := MoveManager createWith: boardlength and: cardManager andLength: aBoardLength.
-		
+	rewardDealer := aRewardDealer.
+	
 	effectsManager := EffectsManager
 		                 createWith: aCollectionOfTilesWithEffects
 		                 and: movemanager.
@@ -119,7 +120,7 @@ Game >> play [
 	playerthrow := self throwdice.
 	self handleRewardsWith: playerthrow and: player.
 
-	movemanager move: player byThrow: playerthrow.
+	movemanager move: player afterThrowing: playerthrow.
 	effectsManager applyAnEffectTo: player in: self with: playerthrow
 ]
 

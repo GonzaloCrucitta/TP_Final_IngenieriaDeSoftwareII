@@ -12,7 +12,9 @@ HyperJumpTest >> gameOn: tiles with: dices playedBy: numberOfPlayers [
 		  ofLength: (LightYears of: tiles size * 2) 
 		  toPlayWith: dices
 		  withARequired: 3
-		  andWithThePlayers: numberOfPlayers.
+		  andWithThePlayers: numberOfPlayers
+		  withRewardDealer: (NoRewardDealer new).
+		
 		
 ]
 
@@ -50,7 +52,7 @@ HyperJumpTest >> testHyperJumpCanHandleDecimalJumps [
 	10 timesRepeat: [ tiles add: (NoEffect create)].
 	tiles at: 5 put: (HyperJump createWith: { LightYears of: 3 }).
 	dices := OrderedCollection new.
-	dices add: (ChargeDice createWith: #( 4 0 -1)).
+	dices add: (ChargeDice createWith: #( 4 -1)).
 
 	game := self gameOn: tiles with: dices playedBy: 1.
 	game play.
@@ -157,7 +159,8 @@ HyperJumpTest >> testHyperJumpsInParsecsAndInLightYearsMoveTheSameDistance [
 		        ofLength: (Parsecs of: 40)
 		        toPlayWith: dices
 		        withARequired: 3
-		        andWithThePlayers: 2.
+		        andWithThePlayers: 2
+				  withRewardDealer: NoRewardDealer new.
 	game play.
 	game play.
 	self assert: ((game ship: 1) isAt: 9).
@@ -178,7 +181,8 @@ HyperJumpTest >> testTheBoardLengthCanBeExpressedInLightYears [
 		        ofLength: (LightYears of: 120)
 		        toPlayWith: dices
 		        withARequired: 3
-		        andWithThePlayers: 1.
+		        andWithThePlayers: 1
+				  withRewardDealer: NoRewardDealer new.
 	game play.
 	self assert: ((game ship: 1) isAt: 9)
 ]

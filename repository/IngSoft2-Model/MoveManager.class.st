@@ -90,8 +90,12 @@ MoveManager >> initializeWith: aBoardSize and: aCardManager andLength: aBoardLen
 ]
 
 { #category : 'method' }
+MoveManager >> move: aShip afterThrowing: aThrow [ 
+	self move: aShip by: aThrow + (cardManager throwEffectsFor: aShip)
+]
+
+{ #category : 'method' }
 MoveManager >> move: aShip by: steps [
-	"usado por efectos, si es por dados usar move:byThrow:"
 	self askforally: aShip step: steps.
 	self handleBlockOf: aShip with: steps.
 	aShip attemptToMoveBy: steps.
@@ -100,14 +104,7 @@ MoveManager >> move: aShip by: steps [
 
 { #category : 'method' }
 MoveManager >> move: aShip byDistance: aDistance [
-	"Actualmente solo lo usa hyperjump"
 	self move: aShip by: (aDistance dividedBy: squareLength)
-]
-
-{ #category : 'method' }
-MoveManager >> move: aShip byThrow: aThrow [ 
-	"usado unicamente por una tirada con dados"
-	self move: aShip by: aThrow + (cardManager throwEffectsFor: aShip)
 ]
 
 { #category : 'method' }

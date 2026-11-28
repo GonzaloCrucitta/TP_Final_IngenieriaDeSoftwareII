@@ -149,6 +149,29 @@ ShipGameTest >> testGameCannotStartWithoutShips [
 ]
 
 { #category : 'tests' }
+ShipGameTest >> testRewardsDoNotConsumeGameDices [
+
+	| tiles dices rewardDice |
+	tiles := OrderedCollection new.
+	20 timesRepeat: [ tiles add: NoEffect create ].
+	dices := OrderedCollection new.
+	dices add: (ChargeDice createWith: #( 10 3 )).
+	rewardDice := ChargeDice createWith: #( 50 100).
+
+	game := Game
+		        createOn: tiles
+		        ofLength: (Parsecs of: 20)
+		        toPlayWith: dices
+		        withARequired: 3
+		        andWithThePlayers: 2
+				  withRewardDealer: (RewardDealer with:rewardDice).
+
+	game play.
+	game play.
+	self assert: ((game ship: 2) isAt: 4)
+]
+
+{ #category : 'tests' }
 ShipGameTest >> testShipGameCanMoveTheCreatedShips [
 
 	|  tiles dices |
@@ -218,35 +241,55 @@ ShipGameTest >> testTheGameCantBePlayedOnceItFinished [
 ]
 
 { #category : 'tests' }
-ShipGameTest >> testThePlayerCanReciveANegativeReward [
+ShipGameTest >> testThePlayerCanReceiveANegativeReward [
 
-	| tiles dices |
+	| tiles dices rewardDice |
 	tiles := OrderedCollection new.
-	20 timesRepeat: [ tiles add: (NoEffect create)].
+	20 timesRepeat: [ tiles add: NoEffect create ].
 	dices := OrderedCollection new.
-	dices add: (ChargeDice createWith: #(10 9 )).
+	dices add: (ChargeDice createWith: #( 10 )).
+	rewardDice := ChargeDice createWith: #( 81 100).
 
-	game := Game createOn: tiles toPlayWith: dices withARequired: 3 andWithThePlayers: 1.
+	game := Game
+		        createOn: tiles
+		        ofLength: (Parsecs of: 20)
+		        toPlayWith: dices
+		        withARequired: 3
+		        andWithThePlayers: 1
+		        withRewardDealer: (RewardDealer with:rewardDice).
 
 	game play.
 	self assert: ((game ship: 1) isAt: 11).
+	self assert: (game ship: 1) fuel equals: 9.
 	game repostFuel.
-	self assert: (game ship: 1) fuel equals: 19
+	self assert: (game ship: 1) fuel equals: 20
 ]
 
 { #category : 'tests' }
-ShipGameTest >> testThePlayerCanReciveAPositiveReward [
+ShipGameTest >> testThePlayerCanReceiveAPositiveReward [
 
-	| tiles dices |
+	| tiles dices rewardDice |
 	tiles := OrderedCollection new.
-	20 timesRepeat: [ tiles add: (NoEffect create)].
+	20 timesRepeat: [ tiles add: NoEffect create ].
 	dices := OrderedCollection new.
-	dices add: (ChargeDice createWith: #( 10 7 )).
-	game := Game createOn: tiles toPlayWith: dices withARequired: 3 andWithThePlayers: 1.
+	dices add: (ChargeDice createWith: #( 10 )).
+	rewardDice := ChargeDice createWith: #( 80 100).
+
+	game := Game
+		        createOn: tiles
+		        ofLength: (Parsecs of: 20)
+		        toPlayWith: dices
+		        withARequired: 3
+		        andWithThePlayers: 1
+		        withRewardDealer: (RewardDealer with:rewardDice).
+
 	game play.
 	self assert: ((game ship: 1) isAt: 11).
+	self assert: (game ship: 1) fuel equals: 10.
 	game repostFuel.
 	self assert: (game ship: 1) fuel equals: 21
+
+
 ]
 
 { #category : 'tests' }

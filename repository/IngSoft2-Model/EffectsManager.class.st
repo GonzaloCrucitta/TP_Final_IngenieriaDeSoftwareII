@@ -47,7 +47,7 @@ EffectsManager >> handleHyperGravityCondition: hyperGravityXValue in: aShip with
 	actualThrow < hyperGravityXValue
 		ifTrue: [ self block: aShip ]
 		ifFalse: [
-			self move: aShip by: actualThrow.
+			moveManager move: aShip afterThrowing: actualThrow.
 			hyperGravity changeState: (StateInactiveHyperGravity createWith: hyperGravity and: hyperGravityXValue )]
 ]
 

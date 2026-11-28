@@ -29,9 +29,9 @@ AccelerationTest >> testAccelerationCardShoulIncreaseTheMovementOfAllShips [
 
 	moveManager := MoveManager createWith: 20 and: cardManager .
 
-	moveManager move: ship1 byThrow: 5.
+	moveManager move: ship1 afterThrowing: 5.
 	self assert: (ship1 isAt: 8).
 	
-	moveManager move: ship2 byThrow: 1.
+	moveManager move: ship2 afterThrowing: 1.
 	self assert: (ship2 isAt: 4).
 ]
