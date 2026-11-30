@@ -11,7 +11,31 @@ Class {
 { #category : 'creation' }
 Cards class >> create [ 
 
-^self new intialize
+^self new
+]
+
+{ #category : 'method' }
+Cards >> alliesOf: aShip [
+
+	^ #()
+]
+
+{ #category : 'method' }
+Cards >> assertCanBePlayedOn: aTarget in: aCardManager [
+
+	^ self
+]
+
+{ #category : 'method' }
+Cards >> assertPlayableBy: aShip in: aGame [
+
+	^ self subclassResponsibility
+]
+
+{ #category : 'method' }
+Cards >> cardInPlay [
+
+	^ self
 ]
 
 { #category : 'copying' }
@@ -28,5 +52,7 @@ Cards >> effectAppliedTo: aShip [
 ]
 
 { #category : 'method' }
-Cards >> ifAllyWith:aShip give: fuel [
+Cards >> playedBy: aShip on: aTarget in: aCardManager [
+
+	^ self subclassResponsibility
 ]

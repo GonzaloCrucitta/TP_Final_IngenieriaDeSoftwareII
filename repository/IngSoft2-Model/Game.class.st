@@ -13,29 +13,70 @@ Class {
 		'shipbuilder',
 		'effectsManager',
 		'currentPlayer',
-		'cardManager'
+		'cardManager',
+		'rewardDealer'
 	],
 	#category : 'IngSoft2-Model',
 	#package : 'IngSoft2-Model'
 }
 
 { #category : 'creation' }
-Game class >> createOn: aCollectionOfTilesWithEffects toPlayWith: dices withARequired: numberOfLapsToWin andWithThePlayers: numberOfPlayers [
+Game class >> createOn: aCollectionOfTilesWithEffects ofLength: aBoardLength toPlayWith: dices withARequired: numberOfLapsToWin andWithThePlayers: numberOfPlayers [
 
-(numberOfLapsToWin <1) ifTrue: [ self error:'The number of laps must be equal or greater than 1'].
-aCollectionOfTilesWithEffects isEmpty ifTrue: [ self error: 'you cant play without tiles' ].
-numberOfPlayers <=0 ifTrue: [self error: 'The Game must be created with at least 1 player.' ].
-dices isEmpty ifTrue: [ Error signal: 'The game cannot be played without dices.' ].
+	^ self
+		  createOn: aCollectionOfTilesWithEffects
+		  ofLength: aBoardLength
+		  toPlayWith: dices
+		  withARequired: numberOfLapsToWin
+		  andWithThePlayers: numberOfPlayers
+		  withRewardDealer: (RewardDealer with: (Dice with: 100))
+]
 
-	^ self new initializeOn: aCollectionOfTilesWithEffects toPlayWith: dices withARequired: numberOfLapsToWin andWithThePlayers: numberOfPlayers
+{ #category : 'creation' }
+Game class >> createOn: aCollectionOfTilesWithEffects ofLength: aBoardLength toPlayWith: dices withARequired: numberOfLapsToWin andWithThePlayers: numberOfPlayers withRewardDealer: aRewardDealer [
+
+	self validateTiles: aCollectionOfTilesWithEffects dices: dices laps: numberOfLapsToWin players: numberOfPlayers.
+	^ self new
+		  initializeOn: aCollectionOfTilesWithEffects
+		  ofLength: aBoardLength
+		  toPlayWith: dices
+		  withARequired: numberOfLapsToWin
+		  andWithThePlayers: numberOfPlayers
+		  withRewardDealer: aRewardDealer
+]
+
+{ #category : 'creation' }
+Game class >> validateTiles: aCollectionOfTilesWithEffects dices: dices laps: numberOfLapsToWin players: numberOfPlayers [
+
+	numberOfLapsToWin < 1 ifTrue: [ self error: 'The number of laps must be equal or greater than 1' ].
+	aCollectionOfTilesWithEffects isEmpty ifTrue: [ self error: 'you cant play without tiles' ].
+	numberOfPlayers <= 0 ifTrue: [ self error: 'The Game must be created with at least 1 player.' ].
+	dices isEmpty ifTrue: [ Error signal: 'The game cannot be played without dices.' ]
+]
+
+{ #category : 'playing' }
+Game >> assertItIsTheTurnOf: aShip [
+
+	(ships at: currentPlayer \\ ships size + 1) == aShip ifFalse: [
+		Error signal: 'Permanent cards can only be played in your turn ' ]
+]
+
+{ #category : 'playing' }
+Game >> assertTheGameIsNotOver [
+
+	self hasEnded ifTrue: [ Error signal: 'the game ended' ]
+]
+
+{ #category : 'playing' }
+Game >> assertTheLastCardCanBePlayedBy: aShip [
+
+	cardManager assertTheLastCardCanBePlayedBy: aShip in: self
 ]
 
 { #category : 'playing' }
 Game >> giveRewardTo: player [
 
-	self throwdice / self maxThrow <= 0.8
-		ifTrue: [ player changeMaxFuelBy: 1 ]
-		ifFalse: [ player changeMaxFuelBy: -1 ]
+	rewardDealer giveRewardTo: player
 ]
 
 { #category : 'playing' }
@@ -44,18 +85,28 @@ Game >> handleRewardsWith: playerthrow and: player [
 	self maxThrow = playerthrow ifTrue: [ self giveRewardTo: player ]
 ]
 
+{ #category : 'playing' }
+Game >> hasEnded [
+
+	^ ships anySatisfy: [ :ship | ship isAtLap: lapsToWin ]
+]
+
 { #category : 'initialize' }
-Game >> initializeOn: aCollectionOfTilesWithEffects toPlayWith: dices withARequired: numberOfLapsToWin andWithThePlayers: numberOfPlayers [
+Game >> initializeOn: aCollectionOfTilesWithEffects ofLength: aBoardLength toPlayWith: dices withARequired: numberOfLapsToWin andWithThePlayers: numberOfPlayers withRewardDealer: aRewardDealer [
+	|effectsLog|
 	boardlength := aCollectionOfTilesWithEffects size.
 	setofdices := dices.
 	lapsToWin := numberOfLapsToWin.
 	currentPlayer := 0.
-	cardManager := CardManager create.
-	movemanager := MoveManager createWith: boardlength and: cardManager .
-		
+	effectsLog := EffectsLog create.
+	cardManager := CardManager createWith: effectsLog.
+	movemanager := MoveManager createWith: boardlength and: cardManager andLength: aBoardLength.
+	rewardDealer := aRewardDealer.
+	
 	effectsManager := EffectsManager
-		                 createWith: aCollectionOfTilesWithEffects
-		                 and: movemanager.
+	                  createWith: aCollectionOfTilesWithEffects
+	                  and: movemanager
+	                  andLog: effectsLog.
 
 
 	shipbuilder := ShipBuilder buildWith: dices.
@@ -90,30 +141,23 @@ Game >> moveAllShipsToTheInitialPosition [
 Game >> play [
 
 	| player playerthrow |
-	self winner ifNotNil: [ Error signal: 'the game ended' ].
+	self assertTheGameIsNotOver.
 	currentPlayer := currentPlayer \\ ships size + 1.
 	player := ships at: currentPlayer.
 
 	playerthrow := self throwdice.
 	self handleRewardsWith: playerthrow and: player.
 
-	movemanager move: player by: playerthrow.
+	movemanager move: player afterThrowing: playerthrow.
 	effectsManager applyAnEffectTo: player in: self with: playerthrow
 ]
 
 { #category : 'playing' }
 Game >> play: aCard from: aShip to: aTarget [
-	cardManager apply: aCard from: aShip to: aTarget.
-]
 
-{ #category : 'playing' }
-Game >> playAPermanent: card from: aShip to: aTarget [
-	| player |
-	self winner ifNotNil: [ Error signal: 'the game ended' ].
-	
-	player := ships at: ( currentPlayer \\ ships size + 1).
-	player = aShip ifFalse:[Error signal: 'Permanent cards can only be played in your turn ' ].
-	cardManager apply: card from: player to: aTarget.
+	self assertTheGameIsNotOver.
+	aCard assertPlayableBy: aShip in: self.
+	cardManager apply: aCard from: aShip to: aTarget
 ]
 
 { #category : 'playing' }
@@ -126,7 +170,7 @@ Game >> ranking [
 Game >> repostFuel [
 
 	| player |
-	self winner ifNotNil: [ Error signal: 'the game ended' ].
+	self assertTheGameIsNotOver .
 	currentPlayer := currentPlayer \\ ships size + 1.
 	player := ships at: currentPlayer.
 	player refillFuel
@@ -146,5 +190,7 @@ Game >> throwdice [
 { #category : 'playing' }
 Game >> winner [
 
-	^ships detect: [:ship | ship isAtLap:lapsToWin ] ifNone: [nil]
+	^ ships
+		  detect: [ :ship | ship isAtLap: lapsToWin ]
+		  ifNone: [ Error signal: 'The game is still being played' ]
 ]

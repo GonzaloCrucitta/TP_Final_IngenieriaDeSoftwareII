@@ -1,5 +1,5 @@
 "
-clase EffectManager: Se encarga de conocer los efectos y de aplicarlos si corresponde.
+clase EffectsManager: Se encarga de conocer los efectos y de aplicarlos si corresponde.
 "
 Class {
 	#name : 'EffectsManager',
@@ -8,7 +8,7 @@ Class {
 		'moveManager',
 		'game',
 		'actualThrow',
-		'lastEffect',
+		'effectsLog',
 		'tileList'
 	],
 	#category : 'IngSoft2-Model',
@@ -17,7 +17,20 @@ Class {
 
 { #category : 'creation' }
 EffectsManager class >> createWith: aCollectionOfTilesWithEffects and: aMoveManager [
-	^self new initwitheffects: aCollectionOfTilesWithEffects and: aMoveManager.
+
+	^ self
+		  createWith: aCollectionOfTilesWithEffects
+		  and: aMoveManager
+		  andLog: EffectsLog create
+]
+
+{ #category : 'creation' }
+EffectsManager class >> createWith: aCollectionOfTilesWithEffects and: aMoveManager andLog: anEffectsLog [
+
+	^ self new
+		  initializeWith: aCollectionOfTilesWithEffects
+		  and: aMoveManager
+		  andLog: anEffectsLog
 ]
 
 { #category : 'method' }
@@ -26,13 +39,9 @@ EffectsManager >> applyAnEffectTo: aShip in: aGame with: playerthrow [
 	| effect |
 	actualThrow := playerthrow.
 	game := aGame.
-	effect := (tileList at: (aShip position)) applyEffectTo: aShip with: self.
-]
-
-{ #category : 'method' }
-EffectsManager >> applyLastEffectTo: aShip [
-
-	lastEffect applyEffectTo: aShip with: self
+	effect := tileList at: aShip position.
+	effect applyEffectTo: aShip with: self.
+	effectsLog register: effect appliedBy: self
 ]
 
 { #category : 'method effects' }
@@ -47,16 +56,16 @@ EffectsManager >> handleHyperGravityCondition: hyperGravityXValue in: aShip with
 	actualThrow < hyperGravityXValue
 		ifTrue: [ self block: aShip ]
 		ifFalse: [
-			self move: aShip by: actualThrow.
+			moveManager move: aShip afterThrowing: actualThrow.
 			hyperGravity changeState: (StateInactiveHyperGravity createWith: hyperGravity and: hyperGravityXValue )]
 ]
 
 { #category : 'initialize' }
-EffectsManager >> initwitheffects: aCollectionOfTilesWithEffects and: aMoveManager [
+EffectsManager >> initializeWith: aCollectionOfTilesWithEffects and: aMoveManager andLog: anEffectsLog [
 
 	tileList := aCollectionOfTilesWithEffects.
 	moveManager := aMoveManager.
-	lastEffect := NoEffect create.
+	effectsLog := anEffectsLog
 ]
 
 { #category : 'method effects' }
@@ -66,20 +75,15 @@ EffectsManager >> move: aShip by: jumpSquares [
 ]
 
 { #category : 'method effects' }
+EffectsManager >> move: aShip byDistance: aDistance [
+
+	moveManager move: aShip byDistance: aDistance
+]
+
+{ #category : 'method effects' }
 EffectsManager >> moveAllShipsExcept: ship by: walk [
 
 	game moveAllShipsExcept: ship by: walk
-]
-
-{ #category : 'method' }
-EffectsManager >> moveToTheExitWormhole: aShip [ 
-
-]
-
-{ #category : 'method' }
-EffectsManager >> putLastEffect: effect [
-
-	lastEffect := effect .
 ]
 
 { #category : 'method effects' }

@@ -20,13 +20,13 @@ self
 { #category : 'tests' }
 EffectBuilderTest >> testEffectBuilderCanBuildAnAtomicBomb [
 
-	| builder tiles chargeDiceOf100Faces effectAtPosition dices game aCollectionOfPositions |
+	| builder tiles probabilityDice effectAtPosition dices game aCollectionOfPositions |
 	aCollectionOfPositions := { 3. 6. 5 } asOrderedCollection.
-	chargeDiceOf100Faces := ChargeDice createWith: #( 99  100).
+	probabilityDice := ChargeDice createWith: #( 107 108).
 	dices := OrderedCollection new.
 	dices add: (ChargeDice createWith: #( 4 )).
 	builder := EffectBuilder
-		           createWith: chargeDiceOf100Faces
+		           createWith: probabilityDice
 		           and: aCollectionOfPositions
 		           and: dices.
 	tiles := builder build.
@@ -40,13 +40,13 @@ EffectBuilderTest >> testEffectBuilderCanBuildAnAtomicBomb [
 { #category : 'tests' }
 EffectBuilderTest >> testEffectBuilderCanBuildAnBlackHole [
 
-	| builder tiles chargeDiceOf100Faces effectAtPosition dices game aCollectionOfPositions |
+	| builder tiles probabilityDice effectAtPosition dices game aCollectionOfPositions |
 	aCollectionOfPositions := { 3. 6. 5 } asOrderedCollection.
-	chargeDiceOf100Faces := ChargeDice createWith: #( 45  100).
+	probabilityDice := ChargeDice createWith: #( 55 108 ).
 	dices := OrderedCollection new.
 	dices add: (ChargeDice createWith: #( 5 )).
 	builder := EffectBuilder
-		           createWith: chargeDiceOf100Faces
+		           createWith: probabilityDice
 		           and: aCollectionOfPositions
 		           and: dices.
 	tiles := builder build.
@@ -60,13 +60,13 @@ EffectBuilderTest >> testEffectBuilderCanBuildAnBlackHole [
 { #category : 'tests' }
 EffectBuilderTest >> testEffectBuilderCanBuildAnCardGiver [
 
-	| builder tiles chargeDiceOf100Faces effectAtPosition dices aCollectionOfPositions |
+	| builder tiles probabilityDice effectAtPosition dices aCollectionOfPositions |
 	aCollectionOfPositions := { 3. 6. 5 } asOrderedCollection.
-	chargeDiceOf100Faces := ChargeDice createWith: #( 35  100).
+	probabilityDice := ChargeDice createWith: #( 43 108 ).
 	dices := OrderedCollection new.
 	dices add: (ChargeDice createWith: #( 5 )).
 	builder := EffectBuilder
-		           createWith: chargeDiceOf100Faces
+		           createWith: probabilityDice
 		           and: aCollectionOfPositions
 		           and: dices.
 	tiles := builder build.
@@ -76,13 +76,13 @@ EffectBuilderTest >> testEffectBuilderCanBuildAnCardGiver [
 
 { #category : 'tests' }
 EffectBuilderTest >> testEffectBuilderCanBuildAnHyperGravity [
-	| builder tiles chargeDiceOf100Faces effectAtPosition dices game aCollectionOfPositions |
+	| builder tiles probabilityDice effectAtPosition dices game aCollectionOfPositions |
 	aCollectionOfPositions := { 3. 19. 4 } asOrderedCollection.
-	chargeDiceOf100Faces := ChargeDice createWith: #( 65 100).
+	probabilityDice := ChargeDice createWith: #( 75 108 ).
 	dices := OrderedCollection new.
 	dices add: (ChargeDice createWith: #( 5 )).
 	builder := EffectBuilder
-		           createWith: chargeDiceOf100Faces
+		           createWith: probabilityDice
 		           and: aCollectionOfPositions
 		           and: dices.
 	tiles := builder build.
@@ -101,14 +101,14 @@ EffectBuilderTest >> testEffectBuilderCanBuildAnHyperGravity [
 { #category : 'tests' }
 EffectBuilderTest >> testEffectBuilderCantBeCreatedWithNegativeTiles [
 
-	| aCollectionOfPositions chargeDiceOf100Faces dices |
+	| aCollectionOfPositions probabilityDice dices |
 	aCollectionOfPositions := { -1. 0. 9 } asOrderedCollection.
-	chargeDiceOf100Faces := ChargeDice createWith: #( 3 4 5 100).
+	probabilityDice := ChargeDice createWith: #( 3 4 5 100).
 	dices := OrderedCollection new.
 	dices add: (ChargeDice createWith: #( 1 )).
 self
 	should:[EffectBuilder
-		           createWith: chargeDiceOf100Faces
+		           createWith: probabilityDice
 		           and: aCollectionOfPositions
 		           and: dices.]
 	raise: Error
@@ -118,14 +118,14 @@ self
 { #category : 'tests' }
 EffectBuilderTest >> testEffectBuilderCantBeCreatedWithTilesAt0 [
 
-	| aCollectionOfPositions chargeDiceOf100Faces dices |
+	| aCollectionOfPositions probabilityDice dices |
 	aCollectionOfPositions := { 1. 0. 9 } asOrderedCollection.
-	chargeDiceOf100Faces := ChargeDice createWith: #( 3 4 100 ).
+	probabilityDice := ChargeDice createWith: #( 3 4 100 ).
 	dices := OrderedCollection new.
 	dices add: (ChargeDice createWith: #( 1 )).
 self
 	should:[EffectBuilder
-		           createWith: chargeDiceOf100Faces
+		           createWith: probabilityDice
 		           and: aCollectionOfPositions
 		           and: dices.]
 	raise: Error
@@ -133,32 +133,54 @@ self
 ]
 
 { #category : 'tests' }
-EffectBuilderTest >> testEffectBuilderCantBeCreatedWithoutA100FacesDice [
+EffectBuilderTest >> testEffectBuilderCantBeCreatedWithoutAProbabilityDice [
 
-	| aCollectionOfPositions chargeDiceOf100Faces dices |
+	| aCollectionOfPositions probabilityDice dices |
 	aCollectionOfPositions := { 1. 2. 3 } asOrderedCollection.
-	chargeDiceOf100Faces := ChargeDice createWith: #( 3 4 10 ).
+	probabilityDice := ChargeDice createWith: #( 3 4 10 ).
 	dices := OrderedCollection new.
 	dices add: (ChargeDice createWith: #( 1 )).
 self
 	should:[EffectBuilder
-		           createWith: chargeDiceOf100Faces
+		           createWith: probabilityDice
 		           and: aCollectionOfPositions
 		           and: dices.]
 	raise: Error
-	withMessageText: 'the Dice Of 100 Faces thould have 100 faces'.
+	withMessageText: 'the probability dice should have 108 faces'.
+]
+
+{ #category : 'tests' }
+EffectBuilderTest >> testEffectBuilderRespectsTheDistributionOfTheEffects [
+
+	| builder tiles probabilityDice dices classes |
+	probabilityDice := ChargeDice createWith: (1 to: 108) asArray.
+	dices := OrderedCollection new.
+	dices add: (ChargeDice createWith: #( 1 )).
+	builder := EffectBuilder
+		           createWith: probabilityDice
+		           and: (1 to: 110) asOrderedCollection
+		           and: dices.
+	tiles := builder build.
+	classes := ((tiles copyFrom: 3 to: 110) collect: [ :effect | effect class ]) asBag.
+	self assert: (classes occurrencesOf: NoEffect) equals: 38.
+	self assert: (classes occurrencesOf: CardGiver) equals: 10.
+	self assert: (classes occurrencesOf: BlackHole) equals: 20.
+	self assert: (classes occurrencesOf: HyperGravity) equals: 20.
+	self assert: (classes occurrencesOf: MoonWalk) equals: 10.
+	self assert: (classes occurrencesOf: HyperJump) equals: 8.
+	self assert: (classes occurrencesOf: AtomicBomb) equals: 2
 ]
 
 { #category : 'tests' }
 EffectBuilderTest >> testEffectBuilderShoudStartBuildingAWormHole [
 
-	| builder tiles chargeDiceOf100Faces dices game aCollectionOfPositions |
+	| builder tiles chargeDiceOf108Faces dices game aCollectionOfPositions |
 	aCollectionOfPositions := { 5. 9. 98 } asOrderedCollection.
-	chargeDiceOf100Faces := ChargeDice createWith: #( 3 4 5 100).
+	chargeDiceOf108Faces := ChargeDice createWith: #( 3 4 5 108).
 	dices := OrderedCollection new.
 	dices add: (ChargeDice createWith: #( 1 )).
 	builder := EffectBuilder
-		           createWith: chargeDiceOf100Faces
+		           createWith: chargeDiceOf108Faces
 		           and: aCollectionOfPositions
 		           and: dices.
 	tiles := builder build.

@@ -11,7 +11,6 @@ Class {
 		'maxfuel',
 		'timeout',
 		'laps',
-		'ally',
 		'cards'
 	],
 	#category : 'IngSoft2-Model',
@@ -28,6 +27,14 @@ Ship class >> createWhithId: anId andWithFuel: anFuel [
 { #category : 'methods' }
 Ship >> addCard: aCard [
 	cards add:aCard .
+]
+
+{ #category : 'methods' }
+Ship >> assertHasCard: aCard [
+
+	cards
+		detect: [ :card | card = aCard ]
+		ifNone: [ Error signal: 'The Ship Should have the card to play' ]
 ]
 
 { #category : 'methods' }
@@ -58,9 +65,9 @@ Ship >> consumeFuel:amount [
 ]
 
 { #category : 'methods' }
-Ship >> donatefuel:steps ship:aShip [
-aShip givefuel: ((steps) min:fuel).
-self consumeFuel: ((steps) min:fuel).
+Ship >> donatefuel: afuel ship: aShip [
+aShip givefuel: ((afuel) min:fuel).
+self consumeFuel: ((afuel) min:fuel).
 ]
 
 { #category : 'private accessing' }
@@ -70,7 +77,7 @@ Ship >> fuel [
 	^ fuel
 ]
 
-{ #category : 'initialize' }
+{ #category : 'methods' }
 Ship >> fuelNededFor: steps [
 	^ steps abs - fuel.
 ]

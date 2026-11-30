@@ -18,5 +18,4 @@ AtomicBomb class >> create [
 AtomicBomb >> applyEffectTo: aShip with: effectManager [
 
 		effectManager triggerAtomicBomb .
-		effectManager putLastEffect: self.
 ]

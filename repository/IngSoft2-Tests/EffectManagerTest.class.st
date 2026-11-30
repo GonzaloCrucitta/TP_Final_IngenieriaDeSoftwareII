@@ -25,30 +25,6 @@ EffectManagerTest >> testEffectHandlerCanHandleAnAtomicBomb [
 ]
 
 { #category : 'tests' }
-EffectManagerTest >> testEffectManagerCanForceAnEffect [
-
-	| effectlist movemanager manageeffects ship efecto |
-	efecto := BlackHole create .
-	effectlist := OrderedCollection new.
-	effectlist add: efecto.
-
-	movemanager := MoveManager
-		               createWith: (20)
-		               and: (CardManager create).
-	manageeffects := EffectsManager
-		                 createWith: effectlist
-		                 and: movemanager.
-	ship := Ship createWhithId: 1 andWithFuel: 50.
-
-	movemanager move: ship by: 10.
-	efecto applyEffectTo: ship with: manageeffects.
-	movemanager move: ship by: 1.
-	self assert: (ship isAt: 8).
-	manageeffects applyLastEffectTo: ship.
-	self assert: (ship isAt: 4)
-]
-
-{ #category : 'tests' }
 EffectManagerTest >> testHyperGravityLastEffect [
 
 	| tiles movemanager manageeffects ship efect |

@@ -15,6 +15,27 @@ HyperGravityTest >> should: anErrorBlock raise: anErrorClass withMessageText: er
 ]
 
 { #category : 'tests' }
+HyperGravityTest >> testAShipLeavingTheHyperGravityMovesWithTheCardsInPlay [
+
+	| game dices tiles ship acceleration |
+	tiles := OrderedCollection new.
+	20 timesRepeat: [ tiles add: NoEffect create ].
+	tiles at: 5 put: (HyperGravity createWith: 3).
+	dices := OrderedCollection new.
+	dices add: (ChargeDice createWith: #( 3 )).
+	game := Game createOn: tiles toPlayWith: dices withARequired: 3 andWithThePlayers: 1.
+	ship := game ship: 1.
+	acceleration := Acceleration create.
+	ship addCard: acceleration.
+	game play: acceleration from: ship to: ship.
+	game play.
+	self assert: (ship isAt: 5).
+	game repostFuel.
+	game play.
+	self assert: (ship isAt: 9)
+]
+
+{ #category : 'tests' }
 HyperGravityTest >> testAShipThatShouldntBeAbleToLeaveTheHyperGravity [
 
 

@@ -21,7 +21,7 @@ HyperJump class >> createWith: aListOfJumps [
 { #category : 'method' }
 HyperJump >> applyEffectTo: aShip with: anEffectManager [
 
-	anEffectManager move: aShip by: (jumpList at: currentJumpIndex).
+	anEffectManager move: aShip byDistance: (jumpList at: currentJumpIndex).
 
 	currentJumpIndex := currentJumpIndex = jumpList size
 		                ifTrue: [ 1 ]
@@ -29,14 +29,9 @@ HyperJump >> applyEffectTo: aShip with: anEffectManager [
 ]
 
 { #category : 'initialize' }
-HyperJump >> convertToParsec: aList [
-
-	^ aList * 0.5
-]
-
-{ #category : 'initialize' }
 HyperJump >> initializeWith: aListOfJumps [
-
-	jumpList := self convertToParsec: (aListOfJumps sort: [ :jumpA :jumpB | jumpA > jumpB ]).
-	currentJumpIndex := 1
+	
+	jumpList := aListOfJumps asSortedCollection: [ :jumpA :jumpB |
+		            jumpA isLongerThan: jumpB ].
+	currentJumpIndex := 1.
 ]

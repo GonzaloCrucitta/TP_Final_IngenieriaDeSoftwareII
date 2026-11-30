@@ -6,8 +6,8 @@ Class {
 	#superclass : 'Object',
 	#instVars : [
 		'activeCards',
-		'lastcard',
-		'target'
+		'lastPlayedCard',
+		'effectsLog'
 	],
 	#classInstVars : [
 		'lastcard'
@@ -18,73 +18,92 @@ Class {
 
 { #category : 'creation' }
 CardManager class >> create [
-^ self new initialize
+
+	^ self createWith: EffectsLog create
+]
+
+{ #category : 'creation' }
+CardManager class >> createWith: anEffectsLog [
+
+	^ self new initializeWith: anEffectsLog
 ]
 
 { #category : 'method' }
-CardManager >> addPermanentCard: card [
+CardManager >> alliesOf: aShip [
 
-	activeCards add: card.
-]
-
-{ #category : 'method ally' }
-CardManager >> allymetotheothership: aCard [ 
-	
-	aCard linkShip:target.
-	lastcard:=(aCard copy).
+	| allies |
+	allies := OrderedCollection new.
+	activeCards do: [ :card | allies addAll: (card alliesOf: aShip) ].
+	^ allies
 ]
 
 { #category : 'method' }
 CardManager >> apply: aCard from: aShip to: aTarget [
-	
+
+	aShip assertHasCard: aCard.
+	aCard assertCanBePlayedOn: aTarget in: self.
 	aShip removeCard: aCard.
-	target := aTarget.
-	aCard applyEffect: aShip with: self.
-	self addPermanentCard:aCard.
+	aCard playedBy: aShip on: aTarget in: self
 ]
 
-{ #category : 'method Acceleration' }
-CardManager >> applyAcceleration: aAccelerationCard [
+{ #category : 'method' }
+CardManager >> assertIsInPlay: aCard [
 
-	lastcard:=aAccelerationCard copy.
+	(activeCards includes: aCard cardInPlay) ifFalse: [ Error signal: 'no card found' ]
 ]
 
-{ #category : 'method Redo' }
-CardManager >> applyFromRedo: aCard from: aShip to: aTarget [
-	
-	target := aTarget.
-	aCard applyEffect: aShip with: self.
-	self addPermanentCard:aCard.
+{ #category : 'method' }
+CardManager >> assertLastCardCanBePlayedOn: aTarget [
+
+	lastPlayedCard assertCanBePlayedOn: aTarget in: self
 ]
 
-{ #category : 'method Overload' }
-CardManager >> applyOverLoadWith: card [
+{ #category : 'method' }
+CardManager >> assertTheLastCardCanBePlayedBy: aShip in: aGame [
 
-	card newObjetiveShip: target .
-	lastcard := card copy.
+	lastPlayedCard assertPlayableBy: aShip in: aGame
 ]
 
-{ #category : 'method ally' }
-CardManager >> handleally: aShip  fuel: fuel [
+{ #category : 'method' }
+CardManager >> cancel: aCard [
 
- activeCards  do: [:card | card ifAllyWith:aShip give: fuel] 
+	activeCards remove: aCard cardInPlay
+]
+
+{ #category : 'method' }
+CardManager >> discard: anInstantCard [
+
+	lastPlayedCard := anInstantCard copy
 ]
 
 { #category : 'initialization' }
-CardManager >> initialize [
+CardManager >> initializeWith: anEffectsLog [
 
-	activeCards := OrderedCollection new .
-	lastcard:=Nonecard create.
+	activeCards := OrderedCollection new.
+	lastPlayedCard := Nonecard create.
+	effectsLog := anEffectsLog
 ]
 
-{ #category : 'method Redo' }
-CardManager >> playlastcard:aShip [
-	self applyFromRedo: lastcard from:aShip to:target .
+{ #category : 'method' }
+CardManager >> putInPlay: aPermanentCard [
+
+	activeCards add: aPermanentCard.
+	lastPlayedCard := aPermanentCard copy
 ]
 
-{ #category : 'method Cancelation' }
-CardManager >> removePermanentCard [
-	activeCards remove:target ifAbsent:[Error signal: 'no card found'].
+{ #category : 'method' }
+CardManager >> repeatLastEffectOn: aTarget [
+
+	effectsLog repeatOn: aTarget
+]
+
+{ #category : 'method' }
+CardManager >> replayLastCardBy: aShip on: aTarget [
+
+	| replayedCard |
+	replayedCard := lastPlayedCard copy.
+	replayedCard playedBy: aShip on: aTarget in: self.
+	^ replayedCard
 ]
 
 { #category : 'method' }

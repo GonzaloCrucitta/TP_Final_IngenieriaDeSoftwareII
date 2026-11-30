@@ -21,9 +21,8 @@ ShipBuilder class >> buildWith: dices [
 { #category : 'method' }
 ShipBuilder >> add2CardsTo: newShip [
 	
-	| temporalDice dealer |
-	temporalDice:= Dice with:5.
-	dealer := CardGiver createWith: temporalDice.
+	| dealer |
+	dealer := CardGiver create.
 	dealer applyEffectTo: newShip with: self.
 	dealer applyEffectTo: newShip with: self.
 ]

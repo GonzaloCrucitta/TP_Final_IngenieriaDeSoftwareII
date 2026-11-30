@@ -1,3 +1,6 @@
+"
+Clase Distance: Representa una abstraccion para medir el tablero en diferentes unidades
+"
 Class {
 	#name : 'Distance',
 	#superclass : 'Object',
@@ -15,6 +18,12 @@ Distance class >> of: anAmount [
 ]
 
 { #category : 'initialization' }
+Distance >> dividedBy: anotherDistance [
+
+	^ self inParsecs / anotherDistance inParsecs
+]
+
+{ #category : 'initialization' }
 Distance >> inLightYears [
 
 	^ self inParsecs * 3
@@ -29,4 +38,28 @@ Distance >> inParsecs [
 { #category : 'initialization' }
 Distance >> initializeWith: anAmount [
 	amount:= anAmount
+]
+
+{ #category : 'initialization' }
+Distance >> isEqualTo: anotherDistance [
+
+	^ self inParsecs = anotherDistance inParsecs
+]
+
+{ #category : 'initialization' }
+Distance >> isLongerThan: anotherDistance [
+
+	^ self inParsecs > anotherDistance inParsecs
+]
+
+{ #category : 'initialization' }
+Distance >> isShorterThan: anotherDistance [
+
+	^ self inParsecs < anotherDistance inParsecs
+]
+
+{ #category : 'initialization' }
+Distance >> splitIn: aNumberOfParts [
+
+	^ Parsecs of: self inParsecs / aNumberOfParts
 ]

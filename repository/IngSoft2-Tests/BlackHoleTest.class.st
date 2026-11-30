@@ -26,7 +26,7 @@ BlackHoleTest >> testBlackHoleMovesTheShipBack4SquaresEvenWithAnAccelerationInPl
 	acceleration := Acceleration create.
 	ship1 addCard: acceleration.
 	cardManager apply: acceleration from: ship1 to: ship2.
-	moveManager move: ship2 byThrow: 10.
+	moveManager move: ship2 afterThrowing: 10.
 	BlackHole create applyEffectTo: ship2 with: effectsManager.
 	self assert: (ship2 isAt: 8)
 ]

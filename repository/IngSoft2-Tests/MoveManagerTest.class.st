@@ -15,6 +15,20 @@ MoveManagerTest >> should: anErrorBlock raise: anErrorClass withMessageText: err
 ]
 
 { #category : 'tests' }
+MoveManagerTest >> testAShipCanBeMovedByDistancesThatDontFillAWholeNumberOfSquares [
+
+	| ship manager |
+	ship := Ship createWhithId: 1 andWithFuel: 100.
+	manager := MoveManager
+		           createWith: 10
+		           and: CardManager create
+		           andLength: (Parsecs of: 10).
+	manager move: ship byDistance: (Parsecs of: 5 / 2).
+	manager move: ship byDistance: (Parsecs of: 5 / 2).
+	self assert: (ship isAt: 6)
+]
+
+{ #category : 'tests' }
 MoveManagerTest >> testAShipThatRetreatsBelowTheStartAfterAFullLapGoesBackToThePreviousLap [
 
 	| ship manager |
@@ -111,6 +125,33 @@ MoveManagerTest >> testMoveManagerCannotBeIniciatedWithoutACardManager [
 	self should: [ MoveManager createWith: 40 and: nil ]
 		raise: Error
 		withMessageText: 'The MoveManager must have a CardManager.'.
+]
+
+{ #category : 'tests' }
+MoveManagerTest >> testMoveManagerMovesAShipByADistanceMeasuredInParsecs [
+
+	| ship manager |
+	ship := Ship createWhithId: 1 andWithFuel: 100.
+	manager := MoveManager
+		           createWith: 10
+		           and: CardManager create
+		           andLength: (Parsecs of: 20).
+	manager move: ship byDistance: (Parsecs of: 6).
+	self assert: (ship isAt: 4)
+]
+
+{ #category : 'tests' }
+MoveManagerTest >> testMoveManagerMovesAShipByDistancesInAnyUnitOnABoardMeasuredInLightYears [
+
+	| ship manager |
+	ship := Ship createWhithId: 1 andWithFuel: 100.
+	manager := MoveManager
+		           createWith: 10
+		           and: CardManager create
+		           andLength: (LightYears of: 60).
+	manager move: ship byDistance: (Parsecs of: 6).
+	manager move: ship byDistance: (LightYears of: 6).
+	self assert: (ship isAt: 5)
 ]
 
 { #category : 'tests' }

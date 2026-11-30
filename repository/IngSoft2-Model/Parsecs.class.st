@@ -1,3 +1,6 @@
+"
+Clase Parsecs: Es la unidad de medida estandar, 1 casillero equivale a 1 parsec
+"
 Class {
 	#name : 'Parsecs',
 	#superclass : 'Distance',

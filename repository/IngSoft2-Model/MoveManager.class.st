@@ -6,7 +6,8 @@ Class {
 	#superclass : 'Object',
 	#instVars : [
 		'cardManager',
-		'boardSize'
+		'boardSize',
+		'squareLength'
 	],
 	#category : 'IngSoft2-Model',
 	#package : 'IngSoft2-Model'
@@ -14,15 +15,29 @@ Class {
 
 { #category : 'creation' }
 MoveManager class >> createWith: aBoardSize and: aCardManager [
-	aCardManager ifNil: [ self error: 'The MoveManager must have a CardManager.' ].
-	aBoardSize  <4 ifTrue: [ self error: 'The BoardSize must be equal or greater than 4 squares.' ]. 
-	^ self new intializeWith: aBoardSize and: aCardManager
+
+	self validateBoardSize: aBoardSize.
+	^ self
+		  createWith: aBoardSize
+		  and: aCardManager
+		  andLength: (Parsecs of: aBoardSize)
 ]
 
-{ #category : 'method' }
-MoveManager >> askforally: aShip step: steps [
+{ #category : 'creation' }
+MoveManager class >> createWith: aBoardSize and: aCardManager andLength: aBoardLength [
 
-	(aShip hasFuelFor: steps) ifFalse: [ cardManager handleally: aShip  fuel: (aShip fuelNededFor: steps)].
+	aCardManager ifNil: [ self error: 'The MoveManager must have a CardManager.' ].
+	self validateBoardSize: aBoardSize.
+	^ self new
+		  initializeWith: aBoardSize
+		  and: aCardManager
+		  andLength: aBoardLength
+]
+
+{ #category : 'creation' }
+MoveManager class >> validateBoardSize: aBoardSize [
+
+	aBoardSize < 4 ifTrue: [ self error: 'The BoardSize must be equal or greater than 4 squares.' ]
 ]
 
 { #category : 'method' }
@@ -31,13 +46,20 @@ MoveManager >> block: aShip by: timeout [
 	aShip increaseTimeoutBy: timeout.
 ]
 
+{ #category : 'accessing' }
+MoveManager >> borrowFuelFromAlliesOf: aShip for: steps [
+
+	(cardManager alliesOf: aShip) do: [ :ally |
+		(aShip hasFuelFor: steps) ifFalse: [
+			ally donatefuel: (aShip fuelNededFor: steps) ship: aShip ] ]
+]
+
 { #category : 'method' }
 MoveManager >> handleBlockOf: aShip with: steps [
 
-((aShip hasFuelFor: steps) or: aShip isBlocked) ifTrue: [ ^ self ].
-	aShip increaseTimeoutBy: 2.
-	aShip moveToFirstPosition.
-	aShip refillFuel
+	((aShip hasFuelFor: steps) or: aShip isBlocked) ifTrue: [ ^ self ].
+	self sendBackToTheStart: aShip.
+	(cardManager alliesOf: aShip) do: [ :ally | self sendBackToTheStart: ally ]
 ]
 
 { #category : 'accessing' }
@@ -61,26 +83,41 @@ MoveManager >> handleRetreatBelowTheStartOf: aShip [
 ]
 
 { #category : 'initialize' }
-MoveManager >> intializeWith: aBoardSize and: aCardManager [
+MoveManager >> initializeWith: aBoardSize and: aCardManager andLength: aBoardLength [
+
 	cardManager := aCardManager.
-	boardSize:= aBoardSize.
+	boardSize := aBoardSize.
+	squareLength := aBoardLength splitIn: aBoardSize
+]
+
+{ #category : 'method' }
+MoveManager >> move: aShip afterThrowing: aThrow [ 
+	self move: aShip by: aThrow + (cardManager throwEffectsFor: aShip)
 ]
 
 { #category : 'method' }
 MoveManager >> move: aShip by: steps [
-
-	self askforally: aShip step: steps.
+	self borrowFuelFromAlliesOf: aShip for: steps.
 	self handleBlockOf: aShip with: steps.
 	aShip attemptToMoveBy: steps.
 	self handleLaps: aShip
 ]
 
-{ #category : 'as yet unclassified' }
-MoveManager >> move: aShip byThrow: aThrow [ 
-	self move: aShip by: aThrow + (cardManager throwEffectsFor: aShip)
+{ #category : 'method' }
+MoveManager >> move: aShip byDistance: aDistance [
+	self move: aShip by: (aDistance dividedBy: squareLength)
 ]
 
 { #category : 'method' }
 MoveManager >> resetPosition: aShip [
 	aShip moveToFirstPosition
+]
+
+{ #category : 'accessing' }
+MoveManager >> sendBackToTheStart: aShip [
+
+	aShip isBlocked ifTrue: [ ^ self ].
+	aShip increaseTimeoutBy: 2.
+	aShip moveToFirstPosition.
+	aShip refillFuel
 ]

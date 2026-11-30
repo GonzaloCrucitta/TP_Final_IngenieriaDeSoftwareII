@@ -1,5 +1,5 @@
 "
-clase EffectBuilder: Recibe un dado de 100 caras, un array de posiciones para llenar con efectos en base a la probabilidad que reciba del dado de 100 caras y un array de dados a usar en el juego real para los efectos que necesitan usarlos.
+clase EffectBuilder: Recibe un dado de 108 caras (para mantener las probabilidades dadas por la catedra), un array de posiciones para llenar con efectos en base a la probabilidad que reciba del dado de 108 caras y un array de dados a usar en el juego real para los efectos que necesitan usarlos.
 "
 Class {
 	#name : 'EffectBuilder',
@@ -7,7 +7,7 @@ Class {
 	#instVars : [
 		'collectionOfEffects',
 		'realDices',
-		'diceOf100Faces',
+		'probabilityDice',
 		'tiles'
 	],
 	#category : 'IngSoft2-Model',
@@ -15,20 +15,19 @@ Class {
 }
 
 { #category : 'creation' }
-EffectBuilder class >> createWith: aDiceOf100Faces and: aCollectionOfPositions and: dicesToUse [
+EffectBuilder class >> createWith: aProbabilityDice and: aCollectionOfPositions and: dicesToUse [
 	self validateTiles: aCollectionOfPositions.
-	self validateTheDiceOf100Faces: aDiceOf100Faces .
+	self validateTheProbabilityDice: aProbabilityDice .
 	^ self new
-		  initializeWith: aDiceOf100Faces
+		  initializeWith: aProbabilityDice
 		  and: aCollectionOfPositions
 		  and: dicesToUse
 ]
 
 { #category : 'as yet unclassified' }
-EffectBuilder class >> validateTheDiceOf100Faces: aDiceOf100Faces [ 
-	(aDiceOf100Faces max ~= 100) ifTrue: [
-        Error signal: 'the Dice Of 100 Faces thould have 100 faces'
-    ].
+EffectBuilder class >> validateTheProbabilityDice: aProbabilityDice [
+
+	aProbabilityDice max ~= 108 ifTrue: [ Error signal: 'the probability dice should have 108 faces' ]
 ]
 
 { #category : 'as yet unclassified' }
@@ -63,28 +62,28 @@ EffectBuilder >> build [
 { #category : 'building' }
 EffectBuilder >> buildAtomicBombwith: prob [
 
-	prob > 98 ifTrue: [ ^ AtomicBomb create ].
+	prob > 106 ifTrue: [ ^ AtomicBomb create ].
 	^nil.
 ]
 
 { #category : 'building' }
 EffectBuilder >> buildBlackHolewith: prob [
 
-	prob > 40 ifTrue: [ ^ BlackHole create ].
+	prob > 48 ifTrue: [ ^ BlackHole create ].
 	^nil.
 ]
 
 { #category : 'building' }
 EffectBuilder >> buildCardDealerwith: prob [
 
-	prob > 30 ifTrue: [ ^ CardGiver createWith: (Dice with: 5) ].
+	prob > 38 ifTrue: [ ^ CardGiver create ].
 	^nil.
 ]
 
 { #category : 'building' }
 EffectBuilder >> buildHyperGravitywith: prob [
 
-	prob > 60 ifTrue: [ ^ HyperGravity createWith: self throwRealDices ].
+	prob > 68 ifTrue: [ ^ HyperGravity createWith: self throwRealDices ].
 	^ nil
 ]
 
@@ -93,17 +92,17 @@ EffectBuilder >> buildHyperJumpwith: prob [
 
 	| listOfJumps |
 	listOfJumps := OrderedCollection new.
-	listOfJumps add: self throwRealDices.
-	listOfJumps add: self throwRealDices.
-	listOfJumps add: self throwRealDices.
-	prob > 90 ifTrue: [ ^ HyperJump createWith: listOfJumps ].
+	listOfJumps add: (Parsecs of: self throwRealDices).
+	listOfJumps add: (Parsecs of: self throwRealDices).
+	listOfJumps add: (Parsecs of: self throwRealDices).
+	prob > 98 ifTrue: [ ^ HyperJump createWith: listOfJumps ].
 	^ nil
 ]
 
 { #category : 'building' }
 EffectBuilder >> buildMoonWalkwith: prob [
 
-	prob > 80 ifTrue: [ ^ MoonWalk  createWith: self throwRealDices ].
+	prob > 88 ifTrue: [ ^ MoonWalk  createWith: self throwRealDices ].
 	^ nil
 ]
 
@@ -115,10 +114,10 @@ EffectBuilder >> buildNoEffectwith: prob [
 ]
 
 { #category : 'initialization' }
-EffectBuilder >> initializeWith: aDiceOf100Faces and: aCollectionOfPositions and: dicesToUse [
+EffectBuilder >> initializeWith: aAprobabilityDice and: aCollectionOfPositions and: dicesToUse [
 
 	collectionOfEffects := OrderedCollection new.
-	diceOf100Faces := aDiceOf100Faces.
+	probabilityDice := aAprobabilityDice.
 	realDices := dicesToUse.
 	tiles := aCollectionOfPositions.
 ]
@@ -126,9 +125,8 @@ EffectBuilder >> initializeWith: aDiceOf100Faces and: aCollectionOfPositions and
 { #category : 'method' }
 EffectBuilder >> randomEffect [
 
-	| effectBuilders probability position |
-	position := 0.
-	probability := diceOf100Faces roll.
+	| effectBuilders probability |
+	probability := probabilityDice roll.
 	effectBuilders := {
 		                  (self buildAtomicBombwith: probability).
 		                  (self buildHyperJumpwith: probability).
@@ -137,21 +135,6 @@ EffectBuilder >> randomEffect [
 		                  (self buildBlackHolewith: probability).
 								(self buildCardDealerwith: probability).
 		                  (self buildNoEffectwith: probability) }.
-	^ effectBuilders detect: [ :block | block value notNil ]
-]
-
-{ #category : 'method' }
-EffectBuilder >> randomEffectAt: position [
-
-	| effectBuilders probability |
-	probability := diceOf100Faces roll.
-	effectBuilders := {
-		                  (self buildAtomicBombAt: position with: probability).
-		                  (self buildHyperJumpAt: position with: probability).
-		                  (self buildMoonWalkAt: position with: probability).
-		                  (self buildHyperGravityAt: position with: probability).
-		                  (self buildBlackHoleAt: position with: probability).
-		                  (self buildNoEffectAt: position with: probability) }.
 	^ effectBuilders detect: [ :block | block value notNil ]
 ]
 
