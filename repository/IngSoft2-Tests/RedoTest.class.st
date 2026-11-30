@@ -64,6 +64,31 @@ RedoTest >> testARedoOfARedoRepeatsTheCardTheFirstRedoApplied [
 ]
 
 { #category : 'as yet unclassified' }
+RedoTest >> testARedoOfARepeatAppliesTheLastEffectAgain [
+
+	| dices tiles game ship1 ship2 ship3 repeat redo |
+	tiles := OrderedCollection new.
+	30 timesRepeat: [ tiles add: NoEffect create ].
+	tiles at: 16 put: BlackHole create.
+	dices := OrderedCollection new.
+	dices add: (ChargeDice createWith: #( 15 )).
+	game := Game createOn: tiles toPlayWith: dices withARequired: 3 andWithThePlayers: 3.
+	ship1 := game ship: 1.
+	ship2 := game ship: 2.
+	ship3 := game ship: 3.
+	repeat := Repeat create.
+	redo := Redo create.
+	ship2 addCard: repeat.
+	ship3 addCard: redo.
+	game play.
+	self assert: (ship1 isAt: 12).
+	game play: repeat from: ship2 to: ship1.
+	self assert: (ship1 isAt: 8).
+	game play: redo from: ship3 to: ship1.
+	self assert: (ship1 isAt: 4)
+]
+
+{ #category : 'as yet unclassified' }
 RedoTest >> testARedoOfAnAccelerationAddsAnotherAcceleration [
 
 	| builder ship1 ship2 cardManager acceleration redo |
@@ -98,6 +123,21 @@ RedoTest >> testARedoOfAnOverloadCanChooseAnotherTargetShip [
 	cardManager apply: redo from: ship2 to: ship4.
 	self assert: (cardManager throwEffectsFor: ship3) equals: -2.
 	self assert: (cardManager throwEffectsFor: ship4) equals: -2
+]
+
+{ #category : 'as yet unclassified' }
+RedoTest >> testARedoWithoutAPreviousCardDoesNothing [
+
+	| builder ship1 ship2 cardManager redo |
+	builder := self shipBuilder.
+	ship1 := builder build.
+	ship2 := builder build.
+	cardManager := CardManager create.
+	redo := Redo create.
+	ship1 addCard: redo.
+	cardManager apply: redo from: ship1 to: ship2.
+	self assert: (cardManager throwEffectsFor: ship2) equals: 0.
+	self should: [ ship1 removeCard: redo ] raise: Error
 ]
 
 { #category : 'as yet unclassified' }
