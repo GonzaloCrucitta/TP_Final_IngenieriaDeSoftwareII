@@ -49,7 +49,7 @@ CardManager >> apply: aCard from: aShip to: aTarget [
 { #category : 'method' }
 CardManager >> assertIsInPlay: aCard [
 
-	(activeCards includes: aCard) ifFalse: [ Error signal: 'no card found' ]
+	(activeCards includes: aCard cardInPlay) ifFalse: [ Error signal: 'no card found' ]
 ]
 
 { #category : 'method' }
@@ -67,7 +67,7 @@ CardManager >> assertTheLastCardCanBePlayedBy: aShip in: aGame [
 { #category : 'method' }
 CardManager >> cancel: aCard [
 
-	activeCards remove: aCard
+	activeCards remove: aCard cardInPlay
 ]
 
 { #category : 'method' }
@@ -100,7 +100,10 @@ CardManager >> repeatLastEffectOn: aTarget [
 { #category : 'method' }
 CardManager >> replayLastCardBy: aShip on: aTarget [
 
-	lastPlayedCard copy playedBy: aShip on: aTarget in: self
+	| replayedCard |
+	replayedCard := lastPlayedCard copy.
+	replayedCard playedBy: aShip on: aTarget in: self.
+	^ replayedCard
 ]
 
 { #category : 'method' }

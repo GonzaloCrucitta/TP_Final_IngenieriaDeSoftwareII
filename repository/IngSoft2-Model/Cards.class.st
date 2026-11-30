@@ -32,6 +32,12 @@ Cards >> assertPlayableBy: aShip in: aGame [
 	^ self subclassResponsibility
 ]
 
+{ #category : 'method' }
+Cards >> cardInPlay [
+
+	^ self
+]
+
 { #category : 'copying' }
 Cards >> copy [
 |acard|

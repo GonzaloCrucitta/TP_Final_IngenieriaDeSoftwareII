@@ -9,6 +9,9 @@ Clase Redo:
 Class {
 	#name : 'Redo',
 	#superclass : 'Cards',
+	#instVars : [
+		'replayedCard'
+	],
 	#category : 'IngSoft2-Model',
 	#package : 'IngSoft2-Model'
 }
@@ -31,12 +34,24 @@ Redo >> assertPlayableBy: aShip in: aGame [
 ]
 
 { #category : 'method' }
+Redo >> cardInPlay [
+
+	^ replayedCard
+]
+
+{ #category : 'method' }
 Redo >> effectAppliedTo: aShip [
 	^0
 ]
 
 { #category : 'method' }
+Redo >> initialize [
+
+	replayedCard := Nonecard create
+]
+
+{ #category : 'method' }
 Redo >> playedBy: aShip on: aTarget in: aCardManager [
 
-	aCardManager replayLastCardBy: aShip on: aTarget
+	replayedCard := aCardManager replayLastCardBy: aShip on: aTarget
 ]

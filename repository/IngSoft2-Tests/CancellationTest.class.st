@@ -25,6 +25,25 @@ self
 ]
 
 { #category : 'as yet unclassified' }
+CancellationTest >> testACancellationCanCancelAnOverloadCard [
+
+	| builder ship1 ship2 ship3 cardManager overload cancel |
+	builder := self shipBuilder.
+	ship1 := builder build.
+	ship2 := builder build.
+	ship3 := builder build.
+	cardManager := CardManager create.
+	overload := OverLoad create.
+	cancel := Cancellation create.
+	ship1 addCard: overload.
+	ship3 addCard: cancel.
+	cardManager apply: overload from: ship1 to: ship2.
+	self assert: (cardManager throwEffectsFor: ship2) equals: -2.
+	cardManager apply: cancel from: ship3 to: overload.
+	self assert: (cardManager throwEffectsFor: ship2) equals: 0
+]
+
+{ #category : 'as yet unclassified' }
 CancellationTest >> testACancellationCannotBePlayedOnACardThatIsNotInPlayAndIsNotLost [
 
 	| dices builder ship cardManager card cancel |
@@ -68,6 +87,35 @@ CancellationTest >> testACancellationCannotCancelAnInstantCard [
 ]
 
 { #category : 'as yet unclassified' }
+CancellationTest >> testARepeatAndARedoCannotBeCancelled [
+
+	| builder ship1 ship2 ship3 cardManager repeat redo cancel1 cancel2 |
+	builder := self shipBuilder.
+	ship1 := builder build.
+	ship2 := builder build.
+	ship3 := builder build.
+	cardManager := CardManager create.
+	repeat := Repeat create.
+	redo := Redo create.
+	cancel1 := Cancellation create.
+	cancel2 := Cancellation create.
+	ship1 addCard: repeat.
+	ship1 addCard: redo.
+	ship3 addCard: cancel1.
+	ship3 addCard: cancel2.
+	cardManager apply: repeat from: ship1 to: ship2.
+	self
+		should: [ cardManager apply: cancel1 from: ship3 to: repeat ]
+		raise: Error
+		withMessageText: 'no card found'.
+	cardManager apply: redo from: ship1 to: ship2.
+	self
+		should: [ cardManager apply: cancel2 from: ship3 to: redo ]
+		raise: Error
+		withMessageText: 'no card found'
+]
+
+{ #category : 'as yet unclassified' }
 CancellationTest >> testCancelationCardCanRevokeACardEffect [
 	| dices builder ship1 ship2 cardManager card cardCancel|
 	dices := OrderedCollection new.
@@ -86,6 +134,28 @@ CancellationTest >> testCancelationCardCanRevokeACardEffect [
 	cardManager apply: cardCancel from: ship2 to: card.
 	self assert: (cardManager throwEffectsFor: ship1) equals: 0.
 
+]
+
+{ #category : 'as yet unclassified' }
+CancellationTest >> testCancellingARedoCancelsTheCardItRepeated [
+
+	| builder ship1 ship2 ship3 cardManager acceleration redo cancel |
+	builder := self shipBuilder.
+	ship1 := builder build.
+	ship2 := builder build.
+	ship3 := builder build.
+	cardManager := CardManager create.
+	acceleration := Acceleration create.
+	redo := Redo create.
+	cancel := Cancellation create.
+	ship1 addCard: acceleration.
+	ship2 addCard: redo.
+	ship3 addCard: cancel.
+	cardManager apply: acceleration from: ship1 to: ship1.
+	cardManager apply: redo from: ship2 to: ship2.
+	self assert: (cardManager throwEffectsFor: ship1) equals: 2.
+	cardManager apply: cancel from: ship3 to: redo.
+	self assert: (cardManager throwEffectsFor: ship1) equals: 1
 ]
 
 { #category : 'as yet unclassified' }
