@@ -17,17 +17,17 @@ Ally class >> create [
 ]
 
 { #category : 'method' }
-Ally >> effectAppliedTo: aShip [
-	^0
+Ally >> alliesOf: aShip [
+
+	^ (linkship includes: aShip)
+		  ifTrue: [ linkship reject: [ :ship | ship == aShip ] ]
+		  ifFalse: [ #() ]
+
 ]
 
 { #category : 'method' }
-Ally >> ifAllyWith:aShip give:fuel [
-|donatorship|
-linkship detect:[:ship|aShip==ship] ifNone:[^self]. 
-donatorship:= (linkship reject: [:unaNave | unaNave = aShip]) at:1.
-donatorship donatefuel: fuel ship:aShip.
-
+Ally >> effectAppliedTo: aShip [
+	^0
 ]
 
 { #category : 'initialize' }

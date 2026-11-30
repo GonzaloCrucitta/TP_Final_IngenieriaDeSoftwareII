@@ -41,24 +41,25 @@ MoveManager class >> validateBoardSize: aBoardSize [
 ]
 
 { #category : 'method' }
-MoveManager >> askforally: aShip step: steps [
-
-	(aShip hasFuelFor: steps) ifFalse: [ cardManager handleally: aShip  fuel: (aShip fuelNededFor: steps)].
-]
-
-{ #category : 'method' }
 MoveManager >> block: aShip by: timeout [
 
 	aShip increaseTimeoutBy: timeout.
 ]
 
+{ #category : 'accessing' }
+MoveManager >> borrowFuelFromAlliesOf: aShip for: steps [
+
+	(cardManager alliesOf: aShip) do: [ :ally |
+		(aShip hasFuelFor: steps) ifFalse: [
+			ally donatefuel: (aShip fuelNededFor: steps) ship: aShip ] ]
+]
+
 { #category : 'method' }
 MoveManager >> handleBlockOf: aShip with: steps [
 
-((aShip hasFuelFor: steps) or: aShip isBlocked) ifTrue: [ ^ self ].
-	aShip increaseTimeoutBy: 2.
-	aShip moveToFirstPosition.
-	aShip refillFuel
+	((aShip hasFuelFor: steps) or: aShip isBlocked) ifTrue: [ ^ self ].
+	self sendBackToTheStart: aShip.
+	(cardManager alliesOf: aShip) do: [ :ally | self sendBackToTheStart: ally ]
 ]
 
 { #category : 'accessing' }
@@ -96,7 +97,7 @@ MoveManager >> move: aShip afterThrowing: aThrow [
 
 { #category : 'method' }
 MoveManager >> move: aShip by: steps [
-	self askforally: aShip step: steps.
+	self borrowFuelFromAlliesOf: aShip for: steps.
 	self handleBlockOf: aShip with: steps.
 	aShip attemptToMoveBy: steps.
 	self handleLaps: aShip
@@ -110,4 +111,13 @@ MoveManager >> move: aShip byDistance: aDistance [
 { #category : 'method' }
 MoveManager >> resetPosition: aShip [
 	aShip moveToFirstPosition
+]
+
+{ #category : 'accessing' }
+MoveManager >> sendBackToTheStart: aShip [
+
+	aShip isBlocked ifTrue: [ ^ self ].
+	aShip increaseTimeoutBy: 2.
+	aShip moveToFirstPosition.
+	aShip refillFuel
 ]

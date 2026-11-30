@@ -15,6 +15,12 @@ Cards class >> create [
 ]
 
 { #category : 'method' }
+Cards >> alliesOf: aShip [
+
+	^ #()
+]
+
+{ #category : 'method' }
 Cards >> assertCanBePlayedOn: aTarget in: aCardManager [
 
 	^ self
@@ -37,10 +43,6 @@ Cards >> copy [
 { #category : 'method' }
 Cards >> effectAppliedTo: aShip [
 	^0
-]
-
-{ #category : 'method' }
-Cards >> ifAllyWith:aShip give: fuel [
 ]
 
 { #category : 'method' }

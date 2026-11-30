@@ -19,7 +19,7 @@ RedoTest >> testARedoAfterACancellationCancelsAnotherCard [
 	cardManager := CardManager create.
 	acceleration := Acceleration create.
 	overload := OverLoad create.
-	cancel := Cancelation create.
+	cancel := Cancellation create.
 	redo := Redo create.
 	ship1 addCard: acceleration.
 	ship1 addCard: overload.

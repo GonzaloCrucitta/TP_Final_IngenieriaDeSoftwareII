@@ -29,6 +29,15 @@ CardManager class >> createWith: anEffectsLog [
 ]
 
 { #category : 'method' }
+CardManager >> alliesOf: aShip [
+
+	| allies |
+	allies := OrderedCollection new.
+	activeCards do: [ :card | allies addAll: (card alliesOf: aShip) ].
+	^ allies
+]
+
+{ #category : 'method' }
 CardManager >> apply: aCard from: aShip to: aTarget [
 
 	aShip assertHasCard: aCard.
@@ -65,12 +74,6 @@ CardManager >> cancel: aCard [
 CardManager >> discard: anInstantCard [
 
 	lastPlayedCard := anInstantCard copy
-]
-
-{ #category : 'method ally' }
-CardManager >> handleally: aShip  fuel: fuel [
-
- activeCards  do: [:card | card ifAllyWith:aShip give: fuel] 
 ]
 
 { #category : 'initialization' }

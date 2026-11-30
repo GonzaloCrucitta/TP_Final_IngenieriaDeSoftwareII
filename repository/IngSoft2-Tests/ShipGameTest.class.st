@@ -69,7 +69,7 @@ ShipGameTest >> testAnInstantCardCanBePlayedOutOfTurn [
 	ship1 := game ship: 1.
 	ship2 := game ship: 2.
 	acceleration := Acceleration create.
-	cancel := Cancelation create.
+	cancel := Cancellation create.
 	ship1 addCard: acceleration.
 	ship2 addCard: cancel.
 	game play: acceleration from: ship1 to: ship1.
@@ -88,7 +88,7 @@ ShipGameTest >> testAnInstantCardCannotBePlayedOnceTheGameEnded [
 	dices add: (ChargeDice createWith: #( 30 )).
 	game := Game createOn: tiles toPlayWith: dices withARequired: 3 andWithThePlayers: 2.
 	game play.
-	cancel := Cancelation create.
+	cancel := Cancellation create.
 	(game ship: 2) addCard: cancel.
 	self
 		should: [ game play: cancel from: (game ship: 2) to: Acceleration create ]

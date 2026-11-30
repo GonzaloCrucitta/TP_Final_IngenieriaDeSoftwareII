@@ -35,3 +35,27 @@ AccelerationTest >> testAccelerationCardShoulIncreaseTheMovementOfAllShips [
 	moveManager move: ship2 afterThrowing: 1.
 	self assert: (ship2 isAt: 4).
 ]
+
+{ #category : 'as yet unclassified' }
+AccelerationTest >> testAccelerationShouldWorkWithOneShip [
+
+	| dices builder ship cardManager moveManager card |
+	dices := OrderedCollection new.
+	dices add: (ChargeDice createWith: #( 5 )).
+	builder := ShipBuilder buildWith: dices.
+	ship := builder build.
+
+	cardManager := CardManager create .
+	
+	card := Acceleration create.
+	ship addCard: card.
+	cardManager apply: card from: ship to: ship.
+	self assert: (cardManager throwEffectsFor: ship) equals: 1.
+
+
+	moveManager := MoveManager createWith: 20 and: cardManager .
+	
+	moveManager move: ship afterThrowing: 5.
+	self assert: (ship isAt: 7).
+	
+]

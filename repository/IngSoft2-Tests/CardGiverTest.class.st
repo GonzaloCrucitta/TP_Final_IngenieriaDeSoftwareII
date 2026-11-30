@@ -52,7 +52,7 @@ CardGiverTest >> testCardGiverCanGiveAllTypesOfCards [
 	
 	game play.
 	card :=cardGiver lastCardGived.
-	self assert: card class equals: Cancelation .
+	self assert: card class equals: Cancellation .
 	self shouldnt: ((game ship: 3) removeCard: card) raise: Error.
 	
 	game play.
