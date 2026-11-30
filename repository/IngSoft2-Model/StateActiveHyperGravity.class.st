@@ -20,7 +20,6 @@ StateActiveHyperGravity >> activateWith: anEffectManager on: aShip [
 		handleHyperGravityCondition: hyperGravityXValue
 		in: aShip
 		with: effect.
-	anEffectManager putLastEffect: self.
 ]
 
 { #category : 'initialize' }

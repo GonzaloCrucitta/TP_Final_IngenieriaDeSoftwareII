@@ -31,7 +31,7 @@ CancelationTest >> testACancellationCannotBePlayedOnACardThatIsNotInPlayAndIsNot
 		should: [ cardManager apply: cancel from: ship to: card ]
 		raise: Error
 		withMessageText: 'no card found'.
-	self shouldnt: [ ship removeCard: cancel ] raise: Error
+	ship removeCard: cancel
 ]
 
 { #category : 'as yet unclassified' }

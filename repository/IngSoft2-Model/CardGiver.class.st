@@ -6,11 +6,16 @@ Class {
 	#superclass : 'Effect',
 	#instVars : [
 		'lastCard',
-		'diceOf5Faces'
+		'diceOf6Faces'
 	],
 	#category : 'IngSoft2-Model',
 	#package : 'IngSoft2-Model'
 }
+
+{ #category : 'as yet unclassified' }
+CardGiver class >> create [
+	^ self new initializeWith: (Dice with: 6)
+]
 
 { #category : 'as yet unclassified' }
 CardGiver class >> createWith: aDice [
@@ -26,9 +31,9 @@ CardGiver >> applyEffectTo: aShip with: effectManager [
 CardGiver >> createRandomCard [
 
 	| cardClasses selectedCard |
-	cardClasses := { Acceleration. Ally. Cancelation. OverLoad. Redo.}.
+	cardClasses := { Acceleration. Ally. Cancelation. OverLoad. Redo. Repeat }.
 
-	selectedCard := cardClasses at: (diceOf5Faces roll).
+	selectedCard := cardClasses at: (diceOf6Faces roll).
 
 	lastCard := selectedCard create.
 	^ lastCard .
@@ -36,7 +41,7 @@ CardGiver >> createRandomCard [
 
 { #category : 'initialization' }
 CardGiver >> initializeWith: aDice [
-	diceOf5Faces:= aDice.
+	diceOf6Faces:= aDice.
 	lastCard := nil.
 ]
 

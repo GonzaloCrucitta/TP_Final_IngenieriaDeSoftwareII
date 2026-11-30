@@ -8,7 +8,7 @@ Class {
 		'moveManager',
 		'game',
 		'actualThrow',
-		'lastEffect',
+		'effectsLog',
 		'tileList'
 	],
 	#category : 'IngSoft2-Model',
@@ -17,7 +17,20 @@ Class {
 
 { #category : 'creation' }
 EffectsManager class >> createWith: aCollectionOfTilesWithEffects and: aMoveManager [
-	^self new initwitheffects: aCollectionOfTilesWithEffects and: aMoveManager.
+
+	^ self
+		  createWith: aCollectionOfTilesWithEffects
+		  and: aMoveManager
+		  andLog: EffectsLog create
+]
+
+{ #category : 'creation' }
+EffectsManager class >> createWith: aCollectionOfTilesWithEffects and: aMoveManager andLog: anEffectsLog [
+
+	^ self new
+		  initializeWith: aCollectionOfTilesWithEffects
+		  and: aMoveManager
+		  andLog: anEffectsLog
 ]
 
 { #category : 'method' }
@@ -26,13 +39,9 @@ EffectsManager >> applyAnEffectTo: aShip in: aGame with: playerthrow [
 	| effect |
 	actualThrow := playerthrow.
 	game := aGame.
-	effect := (tileList at: (aShip position)) applyEffectTo: aShip with: self.
-]
-
-{ #category : 'method' }
-EffectsManager >> applyLastEffectTo: aShip [
-
-	lastEffect applyEffectTo: aShip with: self
+	effect := tileList at: aShip position.
+	effect applyEffectTo: aShip with: self.
+	effectsLog register: effect appliedBy: self
 ]
 
 { #category : 'method effects' }
@@ -52,11 +61,11 @@ EffectsManager >> handleHyperGravityCondition: hyperGravityXValue in: aShip with
 ]
 
 { #category : 'initialize' }
-EffectsManager >> initwitheffects: aCollectionOfTilesWithEffects and: aMoveManager [
+EffectsManager >> initializeWith: aCollectionOfTilesWithEffects and: aMoveManager andLog: anEffectsLog [
 
 	tileList := aCollectionOfTilesWithEffects.
 	moveManager := aMoveManager.
-	lastEffect := NoEffect create.
+	effectsLog := anEffectsLog
 ]
 
 { #category : 'method effects' }
@@ -80,12 +89,6 @@ EffectsManager >> moveAllShipsExcept: ship by: walk [
 { #category : 'method' }
 EffectsManager >> moveToTheExitWormhole: aShip [ 
 
-]
-
-{ #category : 'method' }
-EffectsManager >> putLastEffect: effect [
-
-	lastEffect := effect .
 ]
 
 { #category : 'method effects' }

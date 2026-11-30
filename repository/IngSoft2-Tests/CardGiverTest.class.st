@@ -31,15 +31,15 @@ CardGiverTest >> testCardGiverCanGiveACardToThePlayer [
 CardGiverTest >> testCardGiverCanGiveAllTypesOfCards [
 	| game dices tiles cardGiver chargeDice card |
 	tiles := OrderedCollection new.
-	chargeDice:= ChargeDice createWith: #( 1 2 3 4 5).
+	chargeDice:= ChargeDice createWith: #( 1 2 3 4 5 6).
 	cardGiver := CardGiver createWith: chargeDice.
 	
-	5 timesRepeat: [ tiles add: (NoEffect create)].
+	6 timesRepeat: [ tiles add: (NoEffect create)].
 	tiles at: 4 put: (cardGiver).
 	dices := OrderedCollection new.
 	dices add: (ChargeDice createWith: #(3)).
 
-	game := Game createOn: tiles toPlayWith: dices withARequired: 3 andWithThePlayers: 5.
+	game := Game createOn: tiles toPlayWith: dices withARequired: 3 andWithThePlayers: 6.
 	game play.
 	card :=cardGiver lastCardGived.
 	self assert: card class equals: Acceleration .
@@ -65,5 +65,9 @@ CardGiverTest >> testCardGiverCanGiveAllTypesOfCards [
 	self assert: card class equals: Redo .
 	self shouldnt: ((game ship: 5) removeCard: card) raise: Error.
 	
+	game play. 
+	card := cardGiver lastCardGived. 
+	self assert: card class equals: Repeat. 
+	self shouldnt: ((game ship: 6) removeCard: card) raise: Error.
 
 ]

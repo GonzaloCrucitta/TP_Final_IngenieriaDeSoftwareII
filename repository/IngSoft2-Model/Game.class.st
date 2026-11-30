@@ -87,17 +87,20 @@ Game >> handleRewardsWith: playerthrow and: player [
 
 { #category : 'initialize' }
 Game >> initializeOn: aCollectionOfTilesWithEffects ofLength: aBoardLength toPlayWith: dices withARequired: numberOfLapsToWin andWithThePlayers: numberOfPlayers withRewardDealer: aRewardDealer [
+	|effectsLog|
 	boardlength := aCollectionOfTilesWithEffects size.
 	setofdices := dices.
 	lapsToWin := numberOfLapsToWin.
 	currentPlayer := 0.
-	cardManager := CardManager create.
+	effectsLog := EffectsLog create.
+	cardManager := CardManager createWith: effectsLog.
 	movemanager := MoveManager createWith: boardlength and: cardManager andLength: aBoardLength.
 	rewardDealer := aRewardDealer.
 	
 	effectsManager := EffectsManager
-		                 createWith: aCollectionOfTilesWithEffects
-		                 and: movemanager.
+	                  createWith: aCollectionOfTilesWithEffects
+	                  and: movemanager
+	                  andLog: effectsLog.
 
 
 	shipbuilder := ShipBuilder buildWith: dices.

@@ -6,7 +6,8 @@ Class {
 	#superclass : 'Object',
 	#instVars : [
 		'activeCards',
-		'lastPlayedCard'
+		'lastPlayedCard',
+		'effectsLog'
 	],
 	#classInstVars : [
 		'lastcard'
@@ -17,7 +18,14 @@ Class {
 
 { #category : 'creation' }
 CardManager class >> create [
-^ self new initialize
+
+	^ self createWith: EffectsLog create
+]
+
+{ #category : 'creation' }
+CardManager class >> createWith: anEffectsLog [
+
+	^ self new initializeWith: anEffectsLog
 ]
 
 { #category : 'method' }
@@ -66,10 +74,11 @@ CardManager >> handleally: aShip  fuel: fuel [
 ]
 
 { #category : 'initialization' }
-CardManager >> initialize [
+CardManager >> initializeWith: anEffectsLog [
 
 	activeCards := OrderedCollection new.
-	lastPlayedCard := Nonecard create
+	lastPlayedCard := Nonecard create.
+	effectsLog := anEffectsLog
 ]
 
 { #category : 'method' }
@@ -77,6 +86,12 @@ CardManager >> putInPlay: aPermanentCard [
 
 	activeCards add: aPermanentCard.
 	lastPlayedCard := aPermanentCard copy
+]
+
+{ #category : 'method' }
+CardManager >> repeatLastEffectOn: aTarget [
+
+	effectsLog repeatOn: aTarget
 ]
 
 { #category : 'method' }
