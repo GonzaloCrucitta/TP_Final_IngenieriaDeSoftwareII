@@ -5,6 +5,15 @@ Class {
 	#package : 'IngSoft2-Tests'
 }
 
+{ #category : 'private' }
+CancellationTest >> shipBuilder [
+
+	| dices |
+	dices := OrderedCollection new.
+	dices add: (ChargeDice createWith: #( 5 )).
+	^ ShipBuilder buildWith: dices
+]
+
 { #category : 'asserting' }
 CancellationTest >> should: anErrorBlock raise: anErrorClass withMessageText: errorMessage [
 
