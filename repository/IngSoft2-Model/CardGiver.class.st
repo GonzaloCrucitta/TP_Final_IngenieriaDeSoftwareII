@@ -31,7 +31,7 @@ CardGiver >> applyEffectTo: aShip with: effectManager [
 CardGiver >> createRandomCard [
 
 	| cardClasses selectedCard |
-	cardClasses := { Acceleration. Ally. Cancellation. OverLoad. Redo. Repeat }.
+	cardClasses := { Acceleration. Ally. Cancellation. Overload. Redo. Repeat }.
 
 	selectedCard := cardClasses at: (diceOf6Faces roll).
 

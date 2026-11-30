@@ -11,7 +11,7 @@ Class {
 { #category : 'creation' }
 Cards class >> create [ 
 
-^self new intialize
+^self new
 ]
 
 { #category : 'method' }

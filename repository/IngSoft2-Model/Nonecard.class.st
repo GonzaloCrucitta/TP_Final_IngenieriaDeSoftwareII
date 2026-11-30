@@ -8,11 +8,6 @@ Class {
 	#package : 'IngSoft2-Model'
 }
 
-{ #category : 'creation' }
-Nonecard class >> create [
-^ self new
-]
-
 { #category : 'method' }
 Nonecard >> playedBy: aShip on: aTarget in: aCardManager [
 

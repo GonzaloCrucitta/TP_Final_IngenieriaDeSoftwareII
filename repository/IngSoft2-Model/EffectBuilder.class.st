@@ -7,7 +7,7 @@ Class {
 	#instVars : [
 		'collectionOfEffects',
 		'realDices',
-		'diceOf100Faces',
+		'probabilityDice',
 		'tiles'
 	],
 	#category : 'IngSoft2-Model',
@@ -15,11 +15,11 @@ Class {
 }
 
 { #category : 'creation' }
-EffectBuilder class >> createWith: aDiceOf108Faces and: aCollectionOfPositions and: dicesToUse [
+EffectBuilder class >> createWith: aProbabilityDice and: aCollectionOfPositions and: dicesToUse [
 	self validateTiles: aCollectionOfPositions.
-	self validateTheProbabilityDice: aDiceOf108Faces .
+	self validateTheProbabilityDice: aProbabilityDice .
 	^ self new
-		  initializeWith: aDiceOf108Faces
+		  initializeWith: aProbabilityDice
 		  and: aCollectionOfPositions
 		  and: dicesToUse
 ]
@@ -76,7 +76,7 @@ EffectBuilder >> buildBlackHolewith: prob [
 { #category : 'building' }
 EffectBuilder >> buildCardDealerwith: prob [
 
-	prob > 38 ifTrue: [ ^ CardGiver createWith: (Dice with: 5) ].
+	prob > 38 ifTrue: [ ^ CardGiver create ].
 	^nil.
 ]
 
@@ -114,10 +114,10 @@ EffectBuilder >> buildNoEffectwith: prob [
 ]
 
 { #category : 'initialization' }
-EffectBuilder >> initializeWith: aDiceOf100Faces and: aCollectionOfPositions and: dicesToUse [
+EffectBuilder >> initializeWith: aAprobabilityDice and: aCollectionOfPositions and: dicesToUse [
 
 	collectionOfEffects := OrderedCollection new.
-	diceOf100Faces := aDiceOf100Faces.
+	probabilityDice := aAprobabilityDice.
 	realDices := dicesToUse.
 	tiles := aCollectionOfPositions.
 ]
@@ -125,9 +125,8 @@ EffectBuilder >> initializeWith: aDiceOf100Faces and: aCollectionOfPositions and
 { #category : 'method' }
 EffectBuilder >> randomEffect [
 
-	| effectBuilders probability position |
-	position := 0.
-	probability := diceOf100Faces roll.
+	| effectBuilders probability |
+	probability := probabilityDice roll.
 	effectBuilders := {
 		                  (self buildAtomicBombwith: probability).
 		                  (self buildHyperJumpwith: probability).
@@ -136,21 +135,6 @@ EffectBuilder >> randomEffect [
 		                  (self buildBlackHolewith: probability).
 								(self buildCardDealerwith: probability).
 		                  (self buildNoEffectwith: probability) }.
-	^ effectBuilders detect: [ :block | block value notNil ]
-]
-
-{ #category : 'method' }
-EffectBuilder >> randomEffectAt: position [
-
-	| effectBuilders probability |
-	probability := diceOf100Faces roll.
-	effectBuilders := {
-		                  (self buildAtomicBombAt: position with: probability).
-		                  (self buildHyperJumpAt: position with: probability).
-		                  (self buildMoonWalkAt: position with: probability).
-		                  (self buildHyperGravityAt: position with: probability).
-		                  (self buildBlackHoleAt: position with: probability).
-		                  (self buildNoEffectAt: position with: probability) }.
 	^ effectBuilders detect: [ :block | block value notNil ]
 ]
 

@@ -8,11 +8,6 @@ Class {
 	#package : 'IngSoft2-Model'
 }
 
-{ #category : 'creation' }
-Acceleration class >> create [
-	^ self new
-]
-
 { #category : 'method' }
 Acceleration >> effectAppliedTo: aShip [
 	^1

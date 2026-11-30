@@ -12,7 +12,7 @@ Class {
 { #category : 'creation' }
 EffectsLog class >> create [
 
-	^ self new initialize
+	^ self new
 ]
 
 { #category : 'initialization' }

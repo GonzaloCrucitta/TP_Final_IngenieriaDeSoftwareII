@@ -106,7 +106,7 @@ ShipGameTest >> testAnOverloadCardDecreasesTheThrowOfTheTargetShipWhenPlayingThe
 	dices add: (ChargeDice createWith: #( 5 )).
 	game := Game createOn: tiles toPlayWith: dices withARequired: 3 andWithThePlayers: 1.
 	ship := game ship: 1.
-	overload := OverLoad create.
+	overload := Overload create.
 	ship addCard: overload.
 	game play: overload from: ship to: ship.
 	game play.
@@ -302,6 +302,33 @@ ShipGameTest >> testTheGameCantBePlayedOnceItFinished [
 ]
 
 { #category : 'tests' }
+ShipGameTest >> testTheGameHasEndedWhenAShipCompletesTheLaps [
+
+	| tiles dices |
+	tiles := OrderedCollection new.
+	10 timesRepeat: [ tiles add: NoEffect create ].
+	dices := OrderedCollection new.
+	dices add: (ChargeDice createWith: #( 30 )).
+	game := Game createOn: tiles toPlayWith: dices withARequired: 3 andWithThePlayers: 2.
+	game play.
+	self assert: game hasEnded
+]
+
+{ #category : 'tests' }
+ShipGameTest >> testTheGameHasNotEndedWhileNobodyCompletesTheLaps [
+
+	| tiles dices |
+	tiles := OrderedCollection new.
+	20 timesRepeat: [ tiles add: NoEffect create ].
+	dices := OrderedCollection new.
+	dices add: (ChargeDice createWith: #( 5 )).
+	game := Game createOn: tiles toPlayWith: dices withARequired: 3 andWithThePlayers: 2.
+	self deny: game hasEnded.
+	game play.
+	self deny: game hasEnded
+]
+
+{ #category : 'tests' }
 ShipGameTest >> testThePlayerCanReceiveANegativeReward [
 
 	| tiles dices rewardDice |
@@ -369,6 +396,21 @@ ShipGameTest >> testThePlayerCantRepostFuelOnceItFinished [
 		should: [ game repostFuel ]
 		raise: Error
 		withMessageText: 'the game ended'
+]
+
+{ #category : 'tests' }
+ShipGameTest >> testTheWinnerCannotBeAskedWhileTheGameIsBeingPlayed [
+
+	| tiles dices |
+	tiles := OrderedCollection new.
+	20 timesRepeat: [ tiles add: NoEffect create ].
+	dices := OrderedCollection new.
+	dices add: (ChargeDice createWith: #( 5 )).
+	game := Game createOn: tiles toPlayWith: dices withARequired: 3 andWithThePlayers: 2.
+	self
+		should: [ game winner ]
+		raise: Error
+		withMessageText: 'The game is still being played'
 ]
 
 { #category : 'tests' }

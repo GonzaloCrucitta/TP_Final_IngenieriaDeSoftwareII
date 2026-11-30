@@ -16,11 +16,6 @@ Class {
 	#package : 'IngSoft2-Model'
 }
 
-{ #category : 'creation' }
-Redo class >> create [
-	^ self new
-]
-
 { #category : 'method' }
 Redo >> assertCanBePlayedOn: aTarget in: aCardManager [
 
@@ -37,11 +32,6 @@ Redo >> assertPlayableBy: aShip in: aGame [
 Redo >> cardInPlay [
 
 	^ replayedCard
-]
-
-{ #category : 'method' }
-Redo >> effectAppliedTo: aShip [
-	^0
 ]
 
 { #category : 'method' }

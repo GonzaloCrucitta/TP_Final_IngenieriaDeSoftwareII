@@ -1,5 +1,5 @@
 "
-clase StateActiveHyperGravity: Maneja el estado inactivo de Hypergravity, siendo este la primera vez que una nave cae en el hypergravity.
+clase StateInactiveHyperGravity: Maneja el estado inactivo de Hypergravity, siendo este la primera vez que una nave cae en el hypergravity.
 "
 Class {
 	#name : 'StateInactiveHyperGravity',

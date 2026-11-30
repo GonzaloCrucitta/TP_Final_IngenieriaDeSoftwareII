@@ -64,7 +64,7 @@ Game >> assertItIsTheTurnOf: aShip [
 { #category : 'playing' }
 Game >> assertTheGameIsNotOver [
 
-	self winner ifNotNil: [ Error signal: 'the game ended' ]
+	self hasEnded ifTrue: [ Error signal: 'the game ended' ]
 ]
 
 { #category : 'playing' }
@@ -83,6 +83,12 @@ Game >> giveRewardTo: player [
 Game >> handleRewardsWith: playerthrow and: player [
 
 	self maxThrow = playerthrow ifTrue: [ self giveRewardTo: player ]
+]
+
+{ #category : 'playing' }
+Game >> hasEnded [
+
+	^ ships anySatisfy: [ :ship | ship isAtLap: lapsToWin ]
 ]
 
 { #category : 'initialize' }
@@ -184,5 +190,7 @@ Game >> throwdice [
 { #category : 'playing' }
 Game >> winner [
 
-	^ships detect: [:ship | ship isAtLap:lapsToWin ] ifNone: [nil]
+	^ ships
+		  detect: [ :ship | ship isAtLap: lapsToWin ]
+		  ifNone: [ Error signal: 'The game is still being played' ]
 ]

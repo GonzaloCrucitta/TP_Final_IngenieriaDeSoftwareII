@@ -1,5 +1,5 @@
 "
-clase EffectManager: Se encarga de conocer los efectos y de aplicarlos si corresponde.
+clase EffectsManager: Se encarga de conocer los efectos y de aplicarlos si corresponde.
 "
 Class {
 	#name : 'EffectsManager',
@@ -84,11 +84,6 @@ EffectsManager >> move: aShip byDistance: aDistance [
 EffectsManager >> moveAllShipsExcept: ship by: walk [
 
 	game moveAllShipsExcept: ship by: walk
-]
-
-{ #category : 'method' }
-EffectsManager >> moveToTheExitWormhole: aShip [ 
-
 ]
 
 { #category : 'method effects' }

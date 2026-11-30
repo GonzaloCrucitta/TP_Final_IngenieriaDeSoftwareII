@@ -11,11 +11,6 @@ Class {
 	#package : 'IngSoft2-Model'
 }
 
-{ #category : 'operations' }
-Ally class >> create [
-^self new intialize
-]
-
 { #category : 'method' }
 Ally >> alliesOf: aShip [
 
@@ -25,13 +20,8 @@ Ally >> alliesOf: aShip [
 
 ]
 
-{ #category : 'method' }
-Ally >> effectAppliedTo: aShip [
-	^0
-]
-
 { #category : 'initialize' }
-Ally >> intialize [
+Ally >> initialize [
 linkship:=OrderedCollection new.
 ]
 

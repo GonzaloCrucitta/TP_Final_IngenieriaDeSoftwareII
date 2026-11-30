@@ -13,12 +13,6 @@ Class {
 	#package : 'IngSoft2-Model'
 }
 
-{ #category : 'creation' }
-Repeat class >> create [
-
-	^ self new
-]
-
 { #category : 'method' }
 Repeat >> playedBy: aShip on: aTarget in: aCardManager [
 

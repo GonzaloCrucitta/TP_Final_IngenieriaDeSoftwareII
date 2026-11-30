@@ -33,7 +33,7 @@ CancellationTest >> testACancellationCanCancelAnOverloadCard [
 	ship2 := builder build.
 	ship3 := builder build.
 	cardManager := CardManager create.
-	overload := OverLoad create.
+	overload := Overload create.
 	cancel := Cancellation create.
 	ship1 addCard: overload.
 	ship3 addCard: cancel.

@@ -8,11 +8,6 @@ Class {
 	#package : 'IngSoft2-Model'
 }
 
-{ #category : 'creation' }
-Cancellation class >> create [
-	^ self new.
-]
-
 { #category : 'method' }
 Cancellation >> assertCanBePlayedOn: aTarget in: aCardManager [
 

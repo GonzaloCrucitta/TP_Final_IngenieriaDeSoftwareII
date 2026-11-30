@@ -17,8 +17,8 @@ OverloadTest >> testOverloadCardSholdBeStackable [
 	
 	cardManager := CardManager create .
 	
-	card1 := OverLoad create.
-	card2 := OverLoad create.
+	card1 := Overload create.
+	card2 := Overload create.
 	ship1 addCard: card1.
 	ship1 addCard: card2.
 	cardManager apply: card1 from: ship1 to: ship2.
@@ -44,7 +44,7 @@ OverloadTest >> testOverloadCardShoulDecreaseTheMovementOfAShip [
 	
 	cardManager := CardManager create .
 	
-	card := OverLoad create.
+	card := Overload create.
 	ship1 addCard: card.
 	cardManager apply: card from: ship1 to: ship2.
 	self assert: (cardManager throwEffectsFor: ship2) equals: -2.

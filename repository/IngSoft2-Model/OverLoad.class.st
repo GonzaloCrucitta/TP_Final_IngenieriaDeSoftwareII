@@ -2,7 +2,7 @@
 clase Overload: Reduce el movimiento de una nave a eleccion.
 "
 Class {
-	#name : 'OverLoad',
+	#name : 'Overload',
 	#superclass : 'PermanentCard',
 	#instVars : [
 		'objetiveShip'
@@ -11,20 +11,14 @@ Class {
 	#package : 'IngSoft2-Model'
 }
 
-{ #category : 'creation' }
-OverLoad class >> create [
-
-	^ self new
-]
-
 { #category : 'method' }
-OverLoad >> effectAppliedTo: aShip [
+Overload >> effectAppliedTo: aShip [
 
 	^ (objetiveShip = aShip) ifTrue: [ -2 ] ifFalse: [ 0 ].
 ]
 
 { #category : 'method' }
-OverLoad >> playedBy: aShip on: aTarget in: aCardManager [
+Overload >> playedBy: aShip on: aTarget in: aCardManager [
 
 	objetiveShip := aTarget.
 	aCardManager putInPlay: self

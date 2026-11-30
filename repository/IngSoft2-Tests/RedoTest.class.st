@@ -27,7 +27,7 @@ RedoTest >> testARedoAfterACancellationCancelsAnotherCard [
 	ship4 := builder build.
 	cardManager := CardManager create.
 	acceleration := Acceleration create.
-	overload := OverLoad create.
+	overload := Overload create.
 	cancel := Cancellation create.
 	redo := Redo create.
 	ship1 addCard: acceleration.
@@ -115,7 +115,7 @@ RedoTest >> testARedoOfAnOverloadCanChooseAnotherTargetShip [
 	ship3 := builder build.
 	ship4 := builder build.
 	cardManager := CardManager create.
-	overload := OverLoad create.
+	overload := Overload create.
 	redo := Redo create.
 	ship1 addCard: overload.
 	ship2 addCard: redo.
